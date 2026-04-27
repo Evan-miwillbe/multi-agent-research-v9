@@ -255,7 +255,7 @@ curl -s "https://export.arxiv.org/api/query?search_query=all:关键词&max_resul
 
 ---
 
-## 六、Agent间讨论与通信机制
+## 七、Agent间讨论与通信机制
 
 > 研究型场景特有。编程场景中Agent间通信越少越好，但研究场景中讨论是质量的核心驱动力。
 
@@ -312,7 +312,7 @@ curl -s "https://export.arxiv.org/api/query?search_query=all:关键词&max_resul
 
 ---
 
-## 七、交接与文件导航
+## 八、交接与文件导航
 
 ### 7.1 为什么需要交接摘要
 

@@ -139,12 +139,15 @@ AlphaEvolve的evaluation cascade：先免费后贵，控成本。
 
 | 文件 | 变更类型 | 说明 |
 |------|---------|------|
-| `SKILL.md` | 大幅修改 | 1170→1266行，新增§〇决策树、§5.3/5.4、原则23-28 |
+| `SKILL.md` | 大幅修改 | ~1270行，新增§〇决策树、§〇-D学术模式接口、§5.3/5.4、原则23-28 |
 | `references/skill-v2-upgrade.md` | 新增 | 本文件 |
 | `scripts/coverage_audit.py` | 新增 | 覆盖率审计脚本 |
 | `references/evolution-recorder.md` | 新增 | 进化记录者完整定义 |
-| `references/critic-agent.md` | 小幅修改 | 添加Evaluator Cascade引用 |
-| `references/self-evolution.md` | 小幅修改 | 添加Heartbeat相关learning-log格式 |
+| `references/critic-agent.md` | 小幅修改 | 对齐context阈值（70%→80%） |
+| `references/self-evolution.md` | 小幅修改 | 统一进化报告文件名+添加cross-ref+修复footer位置 |
+| `references/agent-health.md` | 小幅修改 | 对齐context阈值（70%→80%，与SKILL.md一致） |
+| `references/agent-playbook.md` | 小幅修改 | 修复重复编号（两个"六"→"六"/"七"/"八"） |
+| `references/docx-generation.md` | 小幅修改 | 修复中文乱码方案（PYTHONIOENCODING→UTF-8编码说明） |
 
 ## 九、验证计划
 

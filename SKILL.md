@@ -15,7 +15,7 @@ description: "多Agent并行深度研究报告生成技能。当用户需要生�
 
 | 我想找... | 跳转位置 |
 |-----------|---------|
-| **学术模式怎么用？** | §〇 架构选择（SAS/MAS决策树）+ §〇-A 学术模式识别 |
+| **学术模式怎么用？** | §〇-D 学术模式识别（§〇-D.1~§〇-D.6）+ §一.0.4 学术模式强制流程 |
 | **目录结构长什么样？** | §一.1 标准目录结构 + §一.2 纵-横-判三层 |
 | **为什么需要多Agent？** | §一.3 组织设计哲学：团队即AGI |
 | **研究型 vs 执行型区别？** | §二 研究型 vs 执行型 Agent 的本质区别 |
@@ -23,20 +23,20 @@ description: "多Agent并行深度研究报告生成技能。当用户需要生�
 | **报告多长？怎么精简？** | §四 报告精简原则 |
 | **讨论机制是什么？** | §五 讨论与通信机制（讨论规则 + 讨论板格式 + 与交接的区别） |
 | **PM怎么当？怎么监控？** | §六 PM：项目管理者（职责 + 监控循环 + 汇报 + 状态板 + 世界模型 + 支持者 + 主持人 + Spawn Prompt） |
-| **进化记录者怎么工作？** | §七 进化记录者（全程在线学习官 + 触发条件 + Spawn Prompt） |
+| **进化记录者角色定义？** | §七 进化记录者（全程在线学习官 + 触发条件） |
 | **通用Agent Spawn格式？** | §八 Agent Spawn Prompt 模板（通用 + 批判者 + 探索者 + 综合者 + 进化记录者 + PM） |
 | **关键规则速查？** | §九.1 关键规则表 |
 | **PM调度规则（idle/失败）？** | §九.2 PM调度规则 |
 | **批判者Spawn Prompt？** | §八.2 批判者 Spawn Prompt |
 | **探索者Spawn Prompt？** | §八.3 探索者 Spawn Prompt |
-| **进化记录者怎么工作？** | §七 进化记录者 + §八.5 进化记录者 Spawn Prompt |
+| **进化记录者完整指南？** | §七 进化记录者 + §八.5 Spawn Prompt |
 | **综合者Spawn Prompt？** | §八.4 综合者 Spawn Prompt |
 | **学习日志怎么写？** | §七.3 触发记录条件 + references/self-evolution.md §六/§七 |
 | **数据源怎么管理？** | §十 信息充分性预检 + 数据源保质保量 |
 | **联网方式和启动检查？** | §十一 权限与环境 |
 | **常见问题速查？** | §十二 常见问题速查表 |
 | **报告交付前检查？** | §十三 报告收口检查清单 |
-| **22条关键原则？** | §十四 关键原则（一句话版） |
+| **28条关键原则？** | §十四 关键原则（一句话版） |
 | **Reference文件索引？** | §参考文件索引 |
 
 ---
@@ -87,7 +87,7 @@ description: "多Agent并行深度研究报告生成技能。当用户需要生�
 
 ---
 
-## 一、学术模式识别与 academic-research 协作接口
+## 〇-D、学术模式识别与 academic-research 协作接口
 
 > **核心理念**：`/multi-agent-research` 是通用研究框架（行业研究、竞品分析、商业计划、市场调研……），`/academic-research` 是学术专项能力插件。两者**不合并**——MAR 保持通用性，AR 按需注入学术能力。
 >
@@ -333,13 +333,13 @@ Phase 1: 并行研究（3-6个Agent + 探索者补充，web-access从第一步�
          → Agent健康监控详见 references/agent-health.md
          → 探索者运作模式详见 references/explorer-agent.md
 Phase 1.5: 【v2.0新增】Coverage Audit — 审计关键数据清单覆盖率
-         → python scripts/coverage_audit.py <项目根目录>
+         → python ~/.claude/skills/multi-agent-research/scripts/coverage_audit.py <项目根目录>
          → 覆盖率 < 80% → spawn定向补搜Agent
          → 覆盖率 ≥ 80% → 进入 Phase 2
 Phase 2: 核验 + 横向分析 + 批判者审查
          → 数据验证工作流详见 references/data-validation.md
          → 批判者审查详见 references/critic-agent.md
-         → 专家间讨论与碰撞详见 references/agent-playbook.md §讨论机制
+         → 专家间讨论与碰撞详见 references/agent-playbook.md §六 Agent间讨论与通信机制
          → 交接机制详见 references/agent-environment.md §交接文件机制
          → 【v2.0新增】Shared Memory跨Agent引用检查
 Phase 3: 最终报告（精简可读）+ DOCX导出 + 学习闭环 + 进化记录者汇报
@@ -761,7 +761,8 @@ PM 不只是传递讨论板消息的中间人，而是**讨论的主持人和推
 阶段结束前:
   a. 更新 00_研究规划/agent状态板.md（context/注意力/阻塞情况）
   b. 写交接摘要到 00_研究规划/handoff/，标注"必须读的"和"可以跳过的"
-  c. 向 PMAgent 发消息报告完成，格式："【板块完成】[板块名] | 核心发现：[一句话] | 产出文件：[路径] | 数据来源：[N个独立来源]"
+  c. 写一条 reflect note 到 00_研究规划/shared_memory/notes/：我刚才发现了什么/没发现什么/下一步打算怎么做
+  d. 向 PMAgent 发消息报告完成，格式："【板块完成】[板块名] | 核心发现：[一句话] | 产出文件：[路径] | 数据来源：[N个独立来源]"
      （PM 会将你的进度转达给用户，所以消息要简洁、可转述）
 
 【数据源强制审视规则——不可绕过】：

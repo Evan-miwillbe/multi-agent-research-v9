@@ -148,11 +148,11 @@ PM 自动 spawn 一个 `复盘Agent`：
 - 经验提炼的精度（是否找对了可复用的模式）
 - Skill 更新的及时性（是否拖了很久才更新）
 
-### 3.4 Phase 3 输出：`_evolution_summary.md` 与汇报机制
+### 3.4 Phase 3 输出：`进化报告.md` 与汇报机制
 
-Phase 3 完成（最终报告交付）后，进化记录者自动生成 `_evolution_summary.md` 放置在最终报告所在目录（如 `09_最终报告/`）。
+Phase 3 完成（最终报告交付）后，进化记录者自动生成 `进化报告.md` 放置在最终报告所在目录（如 `09_最终报告/`）。
 
-**`_evolution_summary.md` 内容**：
+**`进化报告.md` 内容**：
 - 全部 LRN/ERR 条目汇总（ID、类别、优先级、描述）
 - 重复模式检测结果（出现 >= 2 次的问题，建议升级至哪个 skill 文件）
 - Skill 改进建议表（优先级、建议内容、应修改的 references 文件）
@@ -162,7 +162,7 @@ Phase 3 完成（最终报告交付）后，进化记录者自动生成 `_evolut
    - P0/P1/P2 问题数量统计
    - 最高价值条目（1-2条）
    - 最高优先级 Skill 改进建议（1-2条）
-   - `_evolution_summary.md` 文件路径
+   - `进化报告.md` 文件路径
 2. **等待用户确认**是否应用 Skill 改进建议
 3. 用户确认后，PM 或 SkillEvolutionAgent 执行修改
 
@@ -195,8 +195,6 @@ Phase 3 完成（最终报告交付）后，进化记录者自动生成 `_evolut
 ---
 
 *首次编写：2026-04-22 | 最后更新：2026-04-23，加入进化记录者全程监控机制*
-
----
 
 ## 六、学习日志（Learning Log）
 
@@ -296,6 +294,8 @@ learning-log 中有两条记录：
 
 ## 八、进化记录者的角色
 
+> 详见 `references/evolution-recorder.md`（完整角色定义、全程监控策略、LRN/ERR格式、Spawn Prompt、与PM协作边界）。
+
 进化记录者Agent（EvolutionRecorder）是与 PM 同级的独立角色，定位是团队的 **CLO（Chief Learning Officer）**。
 
 | 维度 | 说明 |
@@ -336,7 +336,7 @@ learning-log 中有两条记录：
 3. 生成复盘初稿写入 learning-log 的 Phase 复盘区块
 4. 向 PM 报告："【Phase N复盘初稿】本Phase共记录[N]条学习：P0[X]条 P1[Y]条 P2[Z]条"
 
-详见 `references/evolution-recorder.md`。
+详见 `references/evolution-recorder.md`（进化记录者完整角色定义、全程监控策略、Spawn Prompt）。
 
 ---
 

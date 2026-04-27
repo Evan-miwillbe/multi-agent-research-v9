@@ -20,8 +20,8 @@
 ## 二、核心配置
 
 ```javascript
-const MD_FILE = path.join(__dirname, '报告_v3.0.md');
-const OUT_FILE = path.join(__dirname, '报告_v3.0.docx');
+const MD_FILE = path.join(__dirname, '[报告文件名].md');
+const OUT_FILE = path.join(__dirname, '[报告文件名].docx');
 ```
 
 ---
@@ -57,7 +57,7 @@ const OUT_FILE = path.join(__dirname, '报告_v3.0.docx');
 | 问题 | 解决方案 |
 |------|---------|
 | 文件 < 50KB | 检查markdown解析是否遗漏内容 |
-| 中文乱码 | 确保 PYTHONIOENCODING=utf-8 |
+| 中文乱码 | 确保文件保存为UTF-8编码，Node.js docx库原生支持中文 |
 | TOC不显示 | 确认使用HeadingLevel而非自定义样式 |
 | 表格错位 | 检查columnWidths总和 = 表格width |
 | 颜色方案不一致 | H1 #1F4E79，H2 #2E75B6，表头 #D5E8F0 |
