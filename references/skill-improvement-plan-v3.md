@@ -560,14 +560,52 @@ ROI = Expected Gain / Token Cost
 
 ## 五、长远改进方向（v4.0 候选）
 
-以下方向来自论文和前沿实践，但需要更多工程验证，暂不纳入v3.0：
+以下方向来自论文和前沿实践，需要更多工程验证。不是推翻v3.0，而是在现有角色上叠加新能力。
 
-1. **Graphiti-style 时序知识图谱**: 当前shared_memory是文件系统，未来可用轻量KG
-2. **TTT-Discover 模式**: "one great solution rather than many good ones" — 对研究任务可能有用
-3. **Agent Swarm 水平扩展**: Kimi K2.6的300 sub-agents/4000 steps模式，当前skill不支持
-4. **Structured Dissent Pattern**: believer/skeptic/neutral三方辩论作为验证机制
-5. **GoA 选择性Agent启动**: 不是所有场景都需要全部agent，按需采样
-6. **Cost-aware Agent Routing**: 根据任务复杂度动态选择模型（Haiku→Sonnet→Opus）
+### 5.1 六个候选方向
+
+| # | 方向 | 来源 | 工程成熟度 | Claude Code适配性 |
+|---|------|------|-----------|------------------|
+| 1 | Graphiti-style 时序知识图谱 | samiranama + Reddit | 中（独立产品） | 用文件名时间戳模拟简易版 |
+| 2 | TTT-Discover 模式 | 新论文 | 低（未大规模验证） | 改探索者prompt即可 |
+| 3 | Agent Swarm 水平扩展 | Kimi K2.6 (300 agents/4000 steps) | 低（需独立infra） | 不适配Claude Code |
+| 4 | **Structured Dissent Pattern** | Conference notes (MCP安全部署) | **高（已有生产案例）** | **完全适配——spawn 3个Agent** |
+| 5 | GoA 选择性Agent启动 | dasroot.net MMLU-Pro | 中（论文已验证） | PM在Phase 0判断即可 |
+| 6 | Cost-aware Agent Routing | Anthropic官方 + 清华演讲 | 中（需多API key） | 跨Phase切换已部分实现 |
+
+### 5.2 对当前5个角色的启发
+
+#### 对 PM 的启发
+- **GoA 选择性启动**: 从"spawn全部专家"变成"判断哪些板块真的需要独立Agent"——3个专家就能达到89.4%准确率，不是所有都需要
+- **Cost-aware Routing**: 从"Phase 0选一次模型"变成"实时监控token消耗，动态决定是否降级"
+- **Swarm 模式**: PM角色变成"管Manager的Manager"——不直接spawn专家，而是spawn子PM
+
+#### 对 批判者 的启发
+- **Structured Dissent Pattern** (最高优先级): 从"一个人挑所有人的错"变成"对关键结论spawn三方辩论——believer支持、skeptic反对、neutral居中裁决"。比单人批判更可靠
+- **Graphiti 时序KG**: 从"静态审查"变成"追踪结论演变"——能发现"三个月前的证据现在可能已过期"
+
+#### 对 探索者 的启发
+- **TTT-Discover**: 从"找一堆前沿发现"变成"找一个真正有价值的问题然后深挖"——质量 > 数量
+- **Swarm 模式**: 可以spawn微型探索者集群，每个负责不同前沿方向
+
+#### 对 领域专家 的启发
+- **GoA 选择性**: 某些板块只需要1个强专家，不需要多角度
+- **Graphiti 时序KG**: 产出从"一份报告"变成"带时间戳的知识节点"，后续专家可直接基于节点继续
+
+#### 对 进化记录者 的启发
+- **Graphiti 时序KG**: learning-log从"文本列表"变成"项目知识时间线"，自动检测跨项目重复模式
+- **Structured Dissent**: 记录"哪种论证方式更有效"，不只是"谁错了"
+
+### 5.3 v4.0 落地建议
+
+| 优先级 | 方向 | 具体做法 | 何时尝试 |
+|--------|------|---------|---------|
+| **P0** | Structured Dissent | 对关键结论spawn believer/skeptic/neutral三方Agent | 下一个项目即可 |
+| **P1** | GoA 选择性启动 | PM在Phase 0标注"哪些板块可合并" | 下一个项目Phase 0 |
+| **P1** | TTT-Discover | 探索者prompt中加"找一个最有价值的问题深挖" | 下一个项目即可 |
+| **P2** | Graphiti 简易版 | shared_memory/notes/文件名中加时间戳，建立简易索引 | 需要时再做 |
+| **P2** | Cost-aware | 跨Phase切换模型（已部分实现） | 预算敏感项目 |
+| **暂缓** | Swarm | 需要独立基础设施 | 不适用Claude Code |
 
 ---
 
