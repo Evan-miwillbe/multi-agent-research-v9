@@ -5,9 +5,10 @@ description: "多Agent并行深度研究报告生成技能。当用户需要生�
 
 # 多Agent深度研究报告 — 终极实战手册
 
-> 合并自 3 份历史经验 + 2026-03-31 大规模数据核验实战 + nuwa项目Agent协作经验 + **2026-04-28 v2.0架构升级（12篇论文+30个来源综合）**
+> 合并自 3 份历史经验 + 2026-03-31 大规模数据核验实战 + nuwa项目Agent协作经验 + **2026-04-28 v2.0架构升级（12篇论文+30个来源综合）** + **2026-04-28 v3.0精细化升级（清华演讲+29网页来源交叉验证）**
 > 适用场景：任何需要多Agent并行研究的深度报告项目
 > v2.0 核心变更：SAS/MAS决策框架 + Shared Memory模式 + Heartbeat机制 + Coverage Audit
+> v3.0 核心变更：三问筛选框架 + 结构化Handoff Schema + 可靠性数学 + Reflect Note标准化 + Token经济学 + 错误分类处理
 
 ---
 
@@ -77,6 +78,10 @@ description: "多Agent并行深度研究报告生成技能。当用户需要生�
 | 任务有多个可能答案 | MAS | CORAL: 探索多样性 |
 | 需要探索广度 | MAS | WideSearch: recall是瓶颈 |
 | 需要探索深度 | SAS | Stanford: SAS深度推理更强 |
+| 频繁context更新/强耦合 | SAS（或MAS + 外部memory） | 清华演讲: sync error > parallel gain |
+| 存在评估闭环的科学任务 | MAS + shared memory | CORAL: 36% cross-agent, 66% SOTA来自跨Agent |
+| 高价值开放问题 | MAS | 清华: 高价值任务愿意支付test-time compute |
+| Quick QA / 确定性工作流 | SAS | 清华: cheap deterministic → single agent |
 
 ### 0.C PM在Phase 0必须做架构选择
 
@@ -84,6 +89,34 @@ description: "多Agent并行深度研究报告生成技能。当用户需要生�
 1. 判断任务类型（推理/探索/优化/验证）
 2. 根据决策树选择 SAS 或 MAS
 3. 记录选择理由到 研究框架.md
+
+---
+
+## 〇-E、三问筛选框架（部署前必问）
+
+> **v3.0 新增**：在决定使用 MAS 之前，必须依次回答以下三个问题。任一答案为"否"时，回退到 SAS。
+>
+> 来源：刘奕好清华演讲 Slide 11 + Tran & Kiela (arXiv:2604.02460) + CORAL (arXiv:2604.01658)
+
+```
+1. 能拆吗？     → 任务是否 parallelizable（可并行拆分）？
+        ↓ 是
+2. 能验吗？     → 是否有外部 evaluator / benchmark / reviewer 可以 verifiable（验证）？
+        ↓ 是
+3. 能积累吗？   → 中间发现是否 reusable（可被其他Agent继承复用）？
+        ↓ 是
+→ 使用 MAS
+```
+
+**量化判断**:
+| 三问结果 | 推荐 | 依据 |
+|---------|------|------|
+| 三问全"是" | MAS | 探索型/优化型/验证型任务 |
+| 第1问"否"（不可并行） | SAS | 强顺序依赖、tight coupling |
+| 第2问"否"（无验证） | 慎用MAS | GetMaxim: 无验证闭环错误放大17x |
+| 第3问"否"（不可复用） | SAS或MAS（无需Shared Memory） | 一次性任务 |
+
+**与 §〇-A 决策树的关系**: 三问是快速预筛（10秒内判断方向），决策树是细化选择。先过三问，再过决策树。
 
 ---
 
@@ -263,7 +296,7 @@ Block 的核心洞察：公司应该是一个有世界模型的智能体。世�
 
 | 改善类型 | 效果 | 上限 |
 |---------|------|------|
-| 模型能力提升（Sonnet→Opus） | 单 Agent 回答更准 | 单一模型能力上限 |
+| 模型能力提升（弱→强） | 单 Agent 回答更准 | 单一模型能力上限 |
 | 架构改善（假说板+信号适应+跨项目学习） | 涌现效应 | 无明确上限 |
 
 **结论**：把精力花在架构改善上，而不是等待模型变强。详见 `references/team-as-agi.md`。
@@ -527,20 +560,91 @@ Phase 3:   最终报告 + 【强制】学术引用格式 + 【强制】数据核
 3. 不强制Agent间直接对话，而是通过"读别人写过的东西"来协调
 4. PM监控 cross-reference 情况：是否有Agent引用了别人的工作
 
-### 5.4 Heartbeat 机制（v2.0 新增）
+### 5.4 Heartbeat 机制（v3.0 更新）
 
 > 三层周期性强制干预，防止Agent陷入局部最优（CORAL proven）。
 
 | 类型 | 触发时机 | Agent操作 |
 |------|---------|----------|
-| **Reflect** | 每完成一个子板块 | 写一条note到 `shared_memory/notes/`：我刚才发现了什么/没发现什么/下一步打算怎么做 |
+| **Reflect** | 每完成一个子板块 | 写一条note到 `shared_memory/notes/`（标准格式见下方） |
 | **Consolidate** | 每完成3个子板块 | 综合notes为skills：可复用的方法论，写入 `shared_memory/skills/` |
 | **Pivot** | 连续2个子板块无新发现 | 诊断天花板 → 换搜索策略/换关键词/换语言 → 重新开始 |
+
+**Reflect Note 标准格式**（来源: Reddit生产经验 + CORAL + 清华演讲）:
+
+```markdown
+## Reflect: [Agent名] — [子板块名] — [时间戳]
+
+### 发现了什么
+- [具体事实，带来源]
+- [具体事实，带来源]
+
+### 没发现什么（信息缺口）
+- [明确标注搜索了哪些关键词但无结果]
+
+### 关键数据的 90/10 观察
+- 输入token:约[N]（读他人工作/来源文档）
+- 输出token:约[N]（自己生成的内容）
+- 缓存机会:[哪些内容可被后续Agent复用]
+
+### 下一步
+- [具体计划，带关键词]
+
+### 可复用资产
+- [写入 shared_memory/skills/ 的方法论/搜索模板/数据结构]
+```
+
+**为什么加 90/10 观察**: Reddit 生产经验显示 ~90% tokens是输入token（读来源/他人工作），仅10%是输出token。记录这个比例能帮助后续Agent决定是否需要缓存或跳过重复阅读。
 
 **PM职责**：
 - 在Agent spawn prompt中声明heartbeat要求
 - 检查每个Agent是否按要求写了reflect note
 - 连续2次无新发现时，主动触发pivot指令
+
+---
+
+### 5.5 结构化 Handoff Schema（v3.0 新增）
+
+> **来源**：清华演讲 Slide 06 + Google ADK artifact pattern + Eugene Yan (provenance schema)
+>
+> **问题**：handoff loss — 摘要交接会丢掉隐含约束和微逻辑（清华演讲 Slide 08）
+> **解法**：结构化接口定义，不是自由文本摘要
+
+**Handoff 文件标准格式** (`handoff/{板块名}_to_{接收方}.md`):
+
+```markdown
+## Handoff: [发送方] → [接收方]
+
+### 必须读的上下文
+- 核心claim: [一句话]
+- 已验证事实: [列表，每条带来源]
+- 关键约束: [数据结构定义/参数限制/边界条件]
+
+### 可以跳过的细节
+- 详细数据 → 见 data/ 目录
+- 中间推理过程 → 仅保留结论
+
+### 我的疑虑（未解决问题）
+- [ ] 疑问1: [描述]，建议[下一步]
+- [ ] 疑问2: [描述]
+
+### Handoff 元数据
+- run_id: [唯一ID]
+- timestamp: [ISO 8601]
+- config: [temperature, model, key params]
+- code_version: [git hash或版本号]
+- dependencies: [依赖的external tools/APIs]
+```
+
+**设计原则**（来源: Eugene Yan + Google ADK）:
+1. 使用结构化输出，不自由文本
+2. 注入运行时上下文（session_id, API keys），不让LLM自己生成
+3. 记录 provenance（run_id, timestamp, input_hash, config, code_version）
+4. 明确标注"必须读的"和"可以跳过的"，避免注意力浪费
+
+**Provenance Schema**（来自 KeyGroup 生产系统）:
+`run_id, timestamp, input_hash, config, code_version, dependencies_versions, agent_patterns, multiagent/parallelization flags`
+每个 handoff 必须携带以上元数据，确保可追溯、可复现。
 
 ---
 
@@ -573,8 +677,12 @@ Phase 3:   最终报告 + 【强制】学术引用格式 + 【强制】数据核
 
 ```
 PM 监控循环（每 spawn 一个 Agent 后立即开始）：
-1. 记录该 Agent 的 spawn 时间到 agent状态板
-2. 每 90 秒（或每完成一次 SendMessage 后）检查：
+1. 【v3.0新增】spawn前估算步骤数：
+   a. 如果估算步骤 > 10 → 预警: 可靠性已降至60%以下（见§十五）
+   b. 必须在spawn prompt中声明最大步数（默认15）
+   c. 规划critic/verifier节点位置，在关键步骤后打断传播链
+2. 记录该 Agent 的 spawn 时间到 agent状态板
+3. 每 90 秒（或每完成一次 SendMessage 后）检查：
    a. 该 Agent 是否已回复 → 更新状态板 context/注意力
    b. 该 Agent 是否 idle 超过 90 秒 → SendMessage 催促："你在做什么？进度如何？"
    c. 催促后仍无回复（再等 60 秒）→ shutdown → PM 直接接管该板块
@@ -1229,12 +1337,73 @@ P3 文风问题：套话、空泛描述、缺乏具体细节 → 精简润色
 20. **每次都是进化**：项目结束不是终点。进化记录者全程记录 learning-log，发现重复模式立即升级到 references，让 skill 下次更强
 21. **文件导航先行**：文件多了第一眼要知道每份文件是什么、谁写的、状态如何
 22. **消息比文件重要**：用户看不到文件，只能看到消息。每个关键节点必须推送进度
-23. **先选架构再动手**：每个板块先判断SAS还是MAS（§〇），不是默认多Agent
+23. **先三问筛选再选架构再动手**：每个板块先问"能拆吗→能验吗→能积累吗"（§〇-E），再判断SAS还是MAS（§〇），不是默认多Agent
 24. **Shared Memory > 消息传递**：Agent通过共享文件协调（§5.3），不通过直接对话
 25. **Heartbeat防局部最优**：每次尝试后reflect，连续失败后pivot（§5.4）
 26. **Coverage Audit保完整**：Phase 1后必须审计关键数据清单覆盖率（§3.1）
 27. **Evaluator Cascade控成本**：先便宜后贵，逐级验证
 28. **Context是有限资源**：超过150K tokens必须compaction或clearing
+29. **三问筛选**：能拆吗→能验吗→能积累吗？任一为否回退SAS（§〇-E）
+30. **可靠性数学**：95%^10 = 60%，每10步必须插入验证节点（§十五）
+31. **Managed Cognition**：multi-agent不是多人干活，而是系统化认知组织（清华演讲）
+32. **Handoff是结构化接口**：不是自由文本摘要，是带schema的数据传递（§5.5）
+33. **Token成本意识**：正常任务3-4x，复杂任务15x，预期提升<20%不用MAS（§15.3）
+34. **错误分类处理**：L1重试/L2反馈/L3重新prompt，不能一概而论（§15.4）
+35. **Provenance必须记录**：每个handoff带run_id/timestamp/config/version（§5.5）
+
+---
+
+## 十五、可靠性数学与成本控制
+
+> **v3.0 新增**：综合 GetMaxim + Kore.ai + n1n.ai + InfraSketch + Anthropic + 清华演讲 的量化数据。
+
+### 15.1 可靠性衰减公式
+
+```
+系统可靠性 = 单步可靠性 ^ 步骤数
+```
+
+| 单步准确率 | 5步后 | 10步后 | 15步后 |
+|-----------|-------|--------|--------|
+| 95% | 77% | 60% | 46% |
+| 90% | 59% | 35% | 21% |
+| 85% | 44% | 20% | 9% |
+
+**结论**: 95%准确率 × 10步 = 60%整体可靠性（来源: Kore.ai）。每10步必须插入critic/verifier节点打断错误传播链。
+
+**错误放大系数**: GetMaxim 实测，单 agent 的错误在 multi-agent 传递中会被放大 17x。原因：下游 agent 基于上游错误输出继续推理，产生连锁谬误。
+
+### 15.2 成本控制硬限制
+
+| 限制 | 值 | 来源 | 执行方式 |
+|------|-----|------|---------|
+| 最大迭代步数 | 15步 | n1n.ai生产经验 | spawn prompt中声明，PM监控 |
+| API超时 | 30秒 | InfraSketch | async模式 + 轮询，不等同步返回 |
+| 层级深度 | 最多2层 | InfraSketch生产观察 | 禁止3层以上嵌套 |
+| Token预算 | 单请求预估上限 | DeepMind: 1.6-6.2x multiplier | PM在spawn前估算，超预算用SAS |
+| Multi-agent token倍率 | 3-15x | Anthropic官方 + 清华演讲 | 正常任务1:3~1:4，复杂任务可达1:15 |
+
+### 15.3 Token倍率决策
+
+Anthropic 官方数据: 92% multi-agent优于single-agent的场景下，token用量是15倍。
+清华演讲团队实测: 正常任务下比例为 1:3 到 1:4。
+
+**决策规则**:
+- 预期提升 < 20% → 不用MAS（成本不划算）
+- 预期提升 20-50% → MAS，但限制在3-5个agent
+- 预期提升 > 50%（高价值开放问题）→ 可以接受15x倍率
+
+### 15.4 错误分类与处理（3级分类）
+
+来源: InfraSketch (InfraSketch/Dev.to) 生产经验
+
+| 级别 | 类型 | 示例 | 处理方式 |
+|------|------|------|---------|
+| L1 | 瞬态错误 | 网络超时、API限流 | 重试（指数退避，最多3次） |
+| L2 | 输入错误 | 参数格式错、数据缺失 | 反馈给模型让其修正 |
+| L3 | 逻辑错误 | 推理链断裂、幻觉 | 重新prompt + 额外上下文，或human intervention |
+
+**关键原则**: "Demo和生产agent的区别在于failure handling"（InfraSketch）——必须区分三类错误，每种处理方式不同。不能一概用"重试"处理所有错误。
 
 ---
 
@@ -1254,6 +1423,13 @@ P3 文风问题：套话、空泛描述、缺乏具体细节 → 精简润色
 | `references/critic-agent.md` | 批判者审查维度、必须验证项、批判报告模板、棘轮机制、持续审查模式 |
 | `references/explorer-agent.md` | 探索者角色定义、跳出已知圈的方法、新视角搜索策略 |
 | `references/skill-v2-upgrade.md` | **v2.0架构升级详情：SAS/MAS决策框架、Shared Memory、Heartbeat、Coverage Audit、Evaluator Cascade** |
+| `references/skill-improvement-plan-v3.md` | **v3.0改进方案：12论文+29网页+清华演讲的综合改进计划** |
+| `references/web-findings-group-a.md` | **A组6来源：架构模式与设计（Eugene Yan/n1n.ai/dasroot/agnt.gg/InfraSketch/Medium）** |
+| `references/web-findings-group-b.md` | **B组6来源：失败模式与可靠性（GetMaxim/TechAhead/Medium/Kore.ai/Zilliz/PAK4L）** |
+| `references/web-findings-group-c.md` | **C组6来源：生产经验与研究系统（KeyGroup/DeepLearning.AI/samiranama/IBM/Conference/Reddit）** |
+| `references/web-findings-group-de.md` | **D+E组7来源：Context/Memory/框架对比（Google ADK/Weaviate/DEV.to/GitHub/TrixlyAI/SparkCo）** |
+| `references/web-sources-registry.md` | **30个网页来源完整清单** |
+| `references/reliability-math.md` | **可靠性数学：衰减公式/错误放大/Token经济学/硬限制/3级错误分类** |
 
 **跨Skill协作**：
 | Skill | 文件 | 内容 |

@@ -163,4 +163,57 @@ PM 也需要自检。当 PM 发现自己：
 
 ---
 
-*首次编写：2026-04-22*
+## 七、Memory Architecture（v3.0 新增）
+
+> 在multi-agent规模下，瓶颈从prompt engineering转移到memory architecture。
+> 来源: Reddit(r/AI_Agents) + DEV.to(8 Memory Patterns) + samiranama(Mem0/Graphiti)
+
+### 7.1 核心观察
+
+1. **90/10 Token比例**: ~90% tokens是输入（读来源、读他人工作），仅10%是输出
+   → 缓存是成本控制的关键。Shared Memory中记录"已读来源"可避免重复消耗
+
+2. **三层记忆结构**（Reddit生产经验）:
+   - Event logs: 谁改了什么、何时（审计追踪）
+   - Derived state: 当前真相（快速查询）
+   - Decaying semantic summaries: 随时间衰减的语义摘要（防熵增）
+
+3. **并发检索是断点**: 多agent同时读共享memory时最容易崩溃
+   → 用atomic writes + conflict resolution
+
+4. **记忆衰减很重要**: 不decay的话memory积累entropy
+   → 对shared_memory/notes/中超过N小时的note标记为stale
+
+### 7.2 8种Memory模式（DEV.to，从简单到复杂）
+
+Sliding Window → Summarization → External Memory → Memory Retrieval
+→ Memory Bank → Reflection → Self-Reflection → Unified Memory Manager
+
+**我们的选择**: 当前shared_memory/实现的是External Memory + Memory Bank。
+v3.0增加:
+- Reflection: Agent定期自省（已在Heartbeat Reflect中部分实现）
+- Decay机制: shared_memory/notes/中note应标记创建时间，长时间未引用的标记stale
+
+### 7.3 Mem0 vs Graphiti 基准（samiranama）
+
+| 方案 | 准确率提升 | 延迟降低 | 适用场景 |
+|------|-----------|---------|---------|
+| Mem0动态存储 | +26% LOCOMO | -91% p95 | 向量记忆+个性化 |
+| Graphiti时间知识图谱 | +18% LongMemEval | -90%响应时间 | 时序关系+审计 |
+
+**推荐**: 研究任务用Graphiti模式（时序KG），因为研究需要追踪"什么时候发现了什么"。
+当前shared_memory可以用文件名中的时间戳模拟简易KG。
+
+### 7.4 与现有架构的关系
+
+| 现有组件 | 对应Memory模式 | 可改进点 |
+|---------|--------------|---------|
+| shared_memory/notes/ | External Memory | 增加时间戳+stale标记 |
+| shared_memory/attempts/ | Derived State | 已有评分机制，良好 |
+| shared_memory/skills/ | Memory Bank | 增加cross-reference索引 |
+| Heartbeat Reflect | Reflection | 已有标准格式，良好 |
+| 研究假说板 | Derived State | 可增加变更历史 |
+
+---
+
+*首次编写：2026-04-22 | v3.0 更新：2026-04-28，增加 Memory Architecture 章节*

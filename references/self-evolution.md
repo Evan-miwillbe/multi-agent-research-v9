@@ -387,7 +387,43 @@ EOF
 
 ---
 
-## 十、一键自检清单
+## 十、生产现实检查（v3.0 新增）
+
+> 来源: Prosus(7949 agents, 15% worked) + Conference notes(TDD breaks for agents)
+
+### 10.1 Prosus 统计
+
+7949个agent已部署，仅15%正常工作。其余85%是"learning experiences"。
+
+**对我们的启示**:
+1. 不要假设spawn的agent一定能完成任务——PM监控是必需的
+2. 失败是常态，learning-log应该记录失败模式而不只是成功经验
+3. 15%成功率意味着85%的尝试需要迭代——这正是self-evolution存在的理由
+
+### 10.2 测试范式变化
+
+传统TDD对AI agent失效。替代方案:
+- Eval suites + "golden path" user journeys
+- Simulation-driven testing嵌入CI/CD
+- 评估指标: goal completion, brand-compliance, empathy, edge-case handling
+
+**对我们的启示**: research skill的验证不靠单元测试，靠:
+1. Coverage Audit（关键数据清单覆盖率）
+2. Fact-check log（独立来源交叉验证）
+3. Critic审查（P0/P1/P2问题清单）
+
+### 10.3 校准期望
+
+| 期望 | 现实 | 调整 |
+|------|------|------|
+| "spawn一个agent就能完成任务" | 85%需要迭代或干预 | PM必须持续监控 |
+| "多agent一定更快" | 协调成本可能>并行收益 | 用三问筛选框架预筛 |
+| "失败是异常" | 失败是常态 | learning-log记录失败模式 |
+| "模型越强越好" | 架构改善>模型升级 | 优先改进流程而非等模型变强 |
+
+---
+
+## 十一、一键自检清单
 
 ### 项目开始前（30 秒）
 
