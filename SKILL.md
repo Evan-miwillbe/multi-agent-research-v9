@@ -11,7 +11,7 @@ description: "多Agent并行深度研究报告生成技能。当用户需要生�
 > v3.0 核心变更：三问筛选框架 + 结构化Handoff Schema + 可靠性数学 + Reflect Note标准化 + Token经济学 + 错误分类处理
 > v3.1 核心变更：事实核查者（FactChecker）角色 + 幻觉传播阻断机制
 > v4.0 核心变更：四支柱架构（Context / Search / Verify / Memory） — 从"角色扮演"转向"Managed Cognition"
-> v4.1 核心变更：三方辩论完整协议 + PM成本监控循环 + PM信号分类规则表 + Memory Decay自动化脚本 + 文件去重
+> v4.1 核心变更：三方辩论完整协议 + PM成本监控循环 + PM信号分类规则表 + Memory Decay自动化脚本 + 文件去重 + **v4.2 Evaluator Cascade + Cross-pollination + Context Engineering精简规则 + Query-aware + Confidence-based Voting**
 
 ---
 
@@ -79,6 +79,19 @@ description: "多Agent并行深度研究报告生成技能。当用户需要生�
 - **没有 verify 层的 multi-agent 是危险的**
 - **一个 Agent 的发现，可以成为另一个 Agent 的起点**（CORAL：36% 新假说跨Agent继承，改进率 17% vs 单Agent 9%）
 
+#### Context Engineering 5 条规则（v4.2 精简版）
+
+> **来源**：Anthropic Context Engineering Blog + Lost in the Middle (Liu et al., TACL 2024)
+> **核心原则**：3-5 条规则够用，不需要完整的三层技术栈文档。
+
+| # | 规则 | 说明 |
+|---|------|------|
+| 1 | **关键信息前置** | 核心指令放在 prompt 前 10%，Lost in the Middle 证明中间位置性能可下降 20%+ |
+| 2 | **Just-in-time context** | 信息量 >10K tokens 时只保留文件名+摘要，运行时按需 Read |
+| 3 | **Compaction** | 工具调用结果 >5K tokens 时总结后写入 shared_memory，不全部保留在 context |
+| 4 | **Query-aware 重复** | 核心任务指令放在 prompt 开头和结尾各一次（零成本，key-value 检索从 45% → ~100%） |
+| 5 | **分段处理** | >50K tokens 时采用分批+聚合而非一次性输入 |
+
 #### Multi-Agent Gain 公式
 
 ```
@@ -97,7 +110,7 @@ Phase 0 中 PM 必须记录预计收益/成本比。典型 multi-agent token 消
 |--------|-------------|--------|
 | Context | Agent独立spawn + handoff/ | 明确"每个Agent不应该看到什么" + 结构化6字段handoff |
 | Search | 领域专家分工 + 探索者 | 搜索前登记intent，防止重复 |
-| Verify | FactChecker + Critic | 已覆盖良好 |
+| Verify | FactChecker + Critic + **Evaluator Cascade（四级级联：程序化→规则→交叉验证→LLM）** |
 | Memory | shared_memory/ + learning-log | 分层写入协议 + decay机制 + cross-agent parent link |
 
 详见 `references/managed-cognition.md`。
@@ -127,7 +140,7 @@ Phase 0 中 PM 必须记录预计收益/成本比。典型 multi-agent token 消
 │  → MAS（4 Agent）+ 共享持久记忆 + Heartbeat
 │
 └─ 验证型（事实核查、交叉验证）
-   → Best-of-N 并行采样（N=4-8）+ 置信度投票
+   → Best-of-N 并行采样（N=4-8）+ **confidence-based voting**（BrowseComp 证明优于 majority voting 15-25%）
 ```
 
 #### 定量阈值
@@ -689,6 +702,8 @@ Phase 3:   最终报告 + 【强制】学术引用格式 + 【强制】数据核
 2. 开始新板块前，先读 `shared_memory/` 看有没有相关发现
 3. 不强制Agent间直接对话，而是通过"读别人写过的东西"来协调
 4. PM监控 cross-reference 情况：是否有Agent引用了别人的工作
+5. **【v4.2 新增】Cross-pollination 协议**：PM spawn 新Agent前必须搜索 shared_memory 相关发现并写入 spawn prompt（详见 §6.9）
+6. **【v4.2 新增】CORAL 自主模式**：Agent 自主决定 retrieve/propose/evaluate/update，不需要 PM 每步指令（详见 §6.7）
 
 ### 6.4 Memory Architecture 细化
 
@@ -850,14 +865,25 @@ Scoping: minimal（两个独立板块，只需知道对方结论以碰撞）
 
 ### 6.7 Heartbeat 机制
 
-> v3.0 更新
+> v3.0 更新 → **v4.2 升级为 CORAL 自主模式**
 > 三层周期性强制干预，防止Agent陷入局部最优（CORAL proven）。
+> **v4.2 变更**：从"时间触发"升级为"自主决策"——Agent 自主决定 retrieve/propose/evaluate/update，不需要 PM 每步指令。
 
-| 类型 | 触发时机 | Agent操作 |
-|------|---------|----------|
-| **Reflect** | 每完成一个子板块 | 写一条note到 `shared_memory/notes/`（标准格式见下方） |
-| **Consolidate** | 每完成3个子板块 | 综合notes为skills：可复用的方法论，写入 `shared_memory/skills/` |
-| **Pivot** | 连续2个子板块无新发现 | 诊断天花板 → 换搜索策略/换关键词/换语言 → 重新开始 |
+| 类型 | 触发时机 | Agent 自主操作 | PM 干预 |
+|------|---------|---------------|---------|
+| **Reflect** | 每完成一个子板块 | Agent 自主写 note 到 shared_memory/notes/：发现什么/没发现什么/下一步打算怎么做 | 检查是否写了 note |
+| **Consolidate** | 每完成3个子板块 | Agent 自主综合 notes 为 skills：可复用的方法论 | 检查 skill 质量 |
+| **Pivot** | 连续2个子板块无新发现 | Agent 自主诊断天花板 → 换搜索策略/换关键词/换语言 → 重新开始 | PM 强制触发 pivot 指令 |
+
+**Agent 自主决策权**（CORAL 模式，v4.2 新增）：
+
+Agent 在以下场景中**自主决定**，不需要 PM 指令：
+1. **Retrieve**：从 shared_memory 中检索哪些已有发现
+2. **Propose**：提出新的假说或搜索方向
+3. **Evaluate**：评估当前进展，判断是否 plateau
+4. **Update**：更新 shared_memory 中的知识
+
+PM 的职责从"监工"升级为"教练"：不直接催促 Agent，而是触发 Agent 自我反思；监控整体方向，不干预具体执行。
 
 **Reflect Note 标准格式**（来源: Reddit生产经验 + CORAL + 清华演讲）:
 
@@ -889,6 +915,98 @@ Scoping: minimal（两个独立板块，只需知道对方结论以碰撞）
 - 在Agent spawn prompt中声明heartbeat要求
 - 检查每个Agent是否按要求写了reflect note
 - 连续2次无新发现时，主动触发pivot指令
+
+### 6.8 Evaluator Cascade（四级验证级联）
+
+> **v4.2 新增**
+> **来源**：AlphaEvolve (DeepMind) + WideSearch (ByteDance) 对比
+> **核心洞察**：AlphaEvolve 有程序化 evaluator，成功率极高；WideSearch 仅 LLM-as-judge，最佳系统 SR 仅 5.1%。**任何 multi-agent 迭代系统必须至少有一个 non-LLM 的 evaluator，否则错误指数级放大。**
+
+#### 四级 Evaluator Cascade
+
+| 级别 | 验证方式 | 成本 | 适用场景 | 示例 |
+|------|---------|------|---------|------|
+| **Level 1: 程序化** | 代码/脚本/API执行 | 最低 | 可量化验证的数据 | URL 可访问性、数字对比、JSON schema 验证 |
+| **Level 2: 规则** | 正则/格式/范围检查 | 低 | 结构化数据 | 日期格式、数值范围（"增长率5000%"→可疑）、必填字段 |
+| **Level 3: 交叉验证** | 2+ 独立来源对比 | 中 | 事实性陈述 | 同一数据点在不同来源的一致性 |
+| **Level 4: LLM-as-judge** | LLM 批判性审查 | 最高 | 逻辑链/可行性/推理 | FactChecker 逐条核查、Critic 深度审查 |
+
+#### 执行规则
+
+1. **必须从 Level 1 开始**：能用程序验证的，绝不用 LLM
+2. **逐级上移**：Level N 通过后才进入 Level N+1
+3. **失败短路**：任何级别 Fail 即标记，不继续后续级别
+4. **记录每级结果**：每个数据点的验证路径必须可追溯到 fact-check-log
+
+#### 在 FactChecker 中的实现
+
+FactChecker 不再只是 LLM 读 URL 判断 Pass/Fail，而是 Cascade 执行器：
+
+```
+Step 1: 程序化检查（L1）
+  - URL 可访问性 → 用 web-access CDP 实际访问
+  - 数字一致性 → 对比原文数字 vs 报告数字
+  - 日期有效性 → 正则 + 范围检查
+
+Step 2: 规则检查（L2）
+  - 数值是否合理（极端值→Flag）
+  - 时间线是否一致（结论时间晚于来源时间）
+
+Step 3: 交叉验证（L3，仅对通过L1+L2的数据点）
+  - 同一数据点在 2+ 来源中是否一致
+
+Step 4: LLM 审查（L4，仅对通过L1-L3但仍有疑问的数据点）
+  - 推理链完整性 + 来源级别评估
+```
+
+### 6.9 Cross-pollination 操作化协议
+
+> **v4.2 新增**
+> **来源**：CORAL 论文 — 66% 新纪录来自跨 Agent 父节点，跨 Agent 尝试改进率 17% vs 9% 平均
+> **核心原则**：一个 Agent 的发现应该成为另一个 Agent 的起点。
+
+#### PM 在 Spawn 新 Agent 时必须执行
+
+```
+Step 1: 搜索 shared_memory 中与当前板块相关的发现
+  - 关键词匹配：板块名称、核心术语
+  - 时间排序：最近的发现优先
+  - 评分排序：高评分 attempts 优先
+
+Step 2: 将相关发现摘要写入 spawn prompt
+  格式：
+  【已有发现摘要】：
+  - [AgentA] 发现 X（来源：shared_memory/attempts/attempt_001.md，评分：A）
+    核心结论：...
+    对你的启示：...
+  - [AgentB] 发现 Y（来源：shared_memory/notes/note_003.md）
+    核心结论：...
+    与你的矛盾点：...
+
+Step 3: 要求新 Agent 确认"先读已有发现"
+  "请先读以上已有发现，思考：
+   - 哪些支持你的研究方向？
+   - 哪些与你的预期发现矛盾？
+   - 你打算如何验证或推翻已有发现？"
+```
+
+#### Agent 完成板块后必须记录
+
+每个 Agent 在 handoff 中必须增加以下字段：
+
+```markdown
+## Cross-agent References（我用了哪些别人的发现）
+- 我参考了 [AgentA] 的发现 X，因为...
+- 我与 [AgentB] 的发现 Y 矛盾，我的证据是...
+- 我建议下一步验证 [AgentC] 的假设 Z，因为...
+```
+
+#### PM 监控指标
+
+| 指标 | 计算方法 | 目标值 |
+|------|---------|--------|
+| **Cross-reference 率** | 引用其他 Agent 发现的 Agent 数 / 总 Agent 数 | >60% |
+| **策略多样性** | 不同 Agent 的搜索策略 Jaccard 相似度 | <0.5 |
 
 ---
 
@@ -1223,6 +1341,23 @@ PM 不只是传递讨论板消息的中间人，而是**讨论的主持人和推
   c. 写一条 reflect note 到 00_研究规划/shared_memory/notes/：我刚才发现了什么/没发现什么/下一步打算怎么做
   d. 向 PMAgent 发消息报告完成，格式："【板块完成】[板块名] | 核心发现：[一句话] | 产出文件：[路径] | 数据来源：[N个独立来源]"
      （PM 会将你的进度转达给用户，所以消息要简洁、可转述）
+
+【Query-aware Context 规则】：
+- 你的核心任务指令已在 prompt 开头和结尾各放一次（对抗 Lost in the Middle U 型曲线）
+- 如果 context >50K tokens，使用 Just-in-time 策略：只读摘要，需要时 Read
+- 工具调用结果 >5K tokens 时，总结后写入 shared_memory，不要全部保留在 context
+
+【Cross-pollination 要求】：
+- 开始工作前，先读 shared_memory/notes/ 看其他 Agent 是否已有相关发现
+- 完成板块后，在 handoff 中增加 "Cross-agent References" 字段，记录你用了哪些别人的发现
+
+【Evaluator Cascade 要求】：
+- 对每个数据点，按以下顺序验证：
+  1. 程序化检查（URL 可访问？数字一致？）
+  2. 规则检查（数值合理？时间线一致？）
+  3. 交叉验证（2+ 来源一致？）
+  4. LLM 审查（推理链完整？来源可靠？）
+- 任何级别 Fail 即标记，不继续后续级别
 
 【数据源强制审视规则——不可绕过】：
 - 写入报告或分析文件的每一个数据点（数字、比例、趋势、排名），必须有明确的来源URL
@@ -1771,6 +1906,11 @@ PM会根据此议题spawn三个子Agent进行辩论。你作为批判者主持�
 38. **7大失效模式**: 40% pilot在6个月内失败，从单Agent起步（TechAhead）
 39. **80/20规则**: 80%精力定义任务，20%做人设（DeepLearning.AI）
 40. **Crews vs Flows**: 自主探索用Crews，受控顺序用Flows
+41. **Evaluator Cascade**: 先用程序化/规则验证，再上LLM，cheap first expensive later（§6.8）
+42. **Cross-pollination**: PM spawn 新Agent必须先搜索shared_memory相关发现，Agent完成后记录用了谁的发现（§6.9）
+43. **Context Engineering 5规则**: 关键前置+Just-in-time+Compaction+Query-aware重复+分段处理（§1.1）
+44. **Confidence-based Voting**: 验证型任务用confidence-based投票优于majority voting，BrowseComp证明+15-25%（§1.2）
+45. **Heartbeat自主模式**: Agent自主决定retrieve/propose/evaluate/update，PM从监工升级为教练（§6.7）
 
 ---
 
