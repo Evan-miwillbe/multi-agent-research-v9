@@ -724,7 +724,11 @@ PM会根据此议题spawn三个子Agent进行辩论。你作为批判者主持�
    - 研究框架.md、研究进度追踪.md、研究假说板.md
    - 文件导航.md、agent状态板.md、讨论板.md、learning-log.md
    - handoff/ 目录、shared_memory/ 目录（attempts/notes/skills）
-1.2 完成后汇报：✅ Phase 0初始化完成 | 文件数:9 | 状态:就绪
+1.2 【强制】spawn EvolutionRecorderAgent（CLO）与 PM 并行：
+   - 使用 §9.6 进化记录者 Spawn Prompt
+   - CLO 从 Phase 0 开始全程在线，持续扫描讨论板/状态板/handoff/Agent产出
+   - 向用户推送：🟢 启动[CLO名]，全程监控学习点
+1.3 完成后汇报：✅ Phase 0初始化完成 | 文件数:9 | CLO:已启动 | 状态:就绪
 
 ---
 
@@ -798,7 +802,7 @@ PM会根据此议题spawn三个子Agent进行辩论。你作为批判者主持�
 
 5.1 spawn综合者撰写最终报告
 5.2 DOCX导出
-5.3 spawn进化记录者生成学习报告
+5.3 CLO（进化记录者）全程监控产出已就绪，生成 进化报告.md
 5.4 推送：📋 研究完成｜耗时[X]｜板块[Y/Z]｜交付路径：[path]
 
 ---
