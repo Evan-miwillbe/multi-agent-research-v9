@@ -5,11 +5,62 @@ description: "多Agent并行深度研究报告生成技能。当用户需要生�
 
 # 多Agent深度研究报告 — 终极实战手册
 
-> 合并自 3 份历史经验 + 2026-03-31 大规模数据核验实战 + nuwa项目Agent协作经验 + **2026-04-28 v2.0架构升级（12篇论文+30个来源综合）** + **2026-04-28 v3.0精细化升级（清华演讲+29网页来源交叉验证）** + **2026-04-28 v3.1事实核查者新增**
+> 合并自 3 份历史经验 + 2026-03-31 大规模数据核验实战 + nuwa项目Agent协作经验 + **2026-04-28 v2.0架构升级（12篇论文+30个来源综合）** + **2026-04-28 v3.0精细化升级（清华演讲+29网页来源交叉验证）** + **2026-04-28 v3.1事实核查者新增** + **2026-04-28 v4.0四支柱架构（Managed Cognition）**
 > 适用场景：任何需要多Agent并行研究的深度报告项目
 > v2.0 核心变更：SAS/MAS决策框架 + Shared Memory模式 + Heartbeat机制 + Coverage Audit
 > v3.0 核心变更：三问筛选框架 + 结构化Handoff Schema + 可靠性数学 + Reflect Note标准化 + Token经济学 + 错误分类处理
 > v3.1 核心变更：事实核查者（FactChecker）角色 + 幻觉传播阻断机制
+> v4.0 核心变更：四支柱架构（Context / Search / Verify / Memory） — 从"角色扮演"转向"Managed Cognition"
+
+---
+
+## 〇、核心理念：Managed Cognition（四支柱架构）
+
+> **v4.0 第一原则**：multi-agent 的本质不是 many agents，而是 managed cognition。
+> 不是把模型变成更多人，而是把推理变成一个被良好组织的系统。
+>
+> = context routing + search orchestration + feedback loops + reusable memory
+>
+> 来源：清华 2050 大会演讲（刘奕好）+ CORAL (arXiv:2604.01658) + Anthropic 多Agent工程笔记
+
+### 0.0.1 四支柱
+
+| 支柱 | 目标 | 解决的问题 | 关键组件 |
+|------|------|-----------|---------|
+| **Context** | 每个Agent只看必要上下文 | context rot / lost in the middle | scoped context + handoff schema + 变更广播 |
+| **Search** | 探索多条路径，不做重复搜索 | 所有Agent搜到同样的东西 | 搜索分配 + intent登记 + diversity controller |
+| **Verify** | 把候选转化为可筛选的证据 | "多个人一起幻觉" | FactChecker（事实关）→ Critic（逻辑关）→ PM（交叉关） |
+| **Memory** | 一个Agent的发现成为另一个的起点 | 知识一次性消耗，不复用 | 分层shared memory + decay + cross-agent parent link |
+
+### 0.0.2 核心判断
+
+- **context sharding > role playing**：角色分工是表象，上下文隔离才是骨架
+- **context 不是越长越好，而是越相关越好**
+- **没有 verify 层的 multi-agent 是危险的**
+- **一个 Agent 的发现，可以成为另一个 Agent 的起点**（CORAL：36% 新假说跨Agent继承，改进率 17% vs 单Agent 9%）
+
+### 0.0.3 Multi-Agent Gain 公式
+
+```
+Multi-agent gain = Benefits − Costs
+
+只有当 搜索增益 + 知识复用 > token / 协作 / 同步成本 时，multi-agent 才值得。
+```
+
+Phase 0 中 PM 必须记录预计收益/成本比。典型 multi-agent token 消耗是 single agent 的 3-15x。
+
+### 0.0.4 与现有架构的关系
+
+四支柱是底层骨架，现有角色在上面跑，支柱在下面撑：
+
+| 四支柱 | 对应现有组件 | 改进点 |
+|--------|-------------|--------|
+| Context | Agent独立spawn + handoff/ | 明确"每个Agent不应该看到什么" + 结构化6字段handoff |
+| Search | 领域专家分工 + 探索者 | 搜索前登记intent，防止重复 |
+| Verify | FactChecker + Critic | 已覆盖良好 |
+| Memory | shared_memory/ + learning-log | 分层写入协议 + decay机制 + cross-agent parent link |
+
+详见 `references/managed-cognition.md`。
 
 ---
 
@@ -314,6 +365,19 @@ Block 的核心洞察：公司应该是一个有世界模型的智能体。世�
 
 详见 `references/team-as-agi.md`（完整架构原理、信号→适应闭环、PM 的 CEO 思维、团队即 AGI 组件映射）。
 
+#### 与四支柱的关系（v4.0 新增）
+
+§〇 的四支柱架构（Context / Search / Verify / Memory）是"团队即 AGI"的底层实现机制：
+
+| 涌现需求 | 四支柱支撑 |
+|---------|-----------|
+| 多个 lens 同时看 | **Search**：分配不同搜索路径，防止重复 |
+| 发现交叉点 | **Memory**：shared memory 让一个发现成为另一个的起点 |
+| 碰撞出新洞察 | **Verify**：FactChecker + Critic 确保碰撞的是证据而非幻觉 |
+| 不陷入混乱 | **Context**：scoped context 防止 context rot |
+
+**"为涌现设计"的具体做法**：不是加更多角色，而是确保四支柱在每个 Phase 中都运转。详见 `references/managed-cognition.md`。
+
 ---
 
 ## 二、研究型 vs 执行型 Agent 的本质区别
@@ -353,6 +417,11 @@ Block 的核心洞察：公司应该是一个有世界模型的智能体。世�
 | **综合者（Synthesizer）** | 汇总各专家发现，提炼跨领域洞察 | 回答 "So what" |
 
 **最重要的一点**：以上是工具和机制。在启动研究前，你自己要想清楚——我要去哪？我为什么要做这个研究？这个研究有什么价值？Agent Team 再强大也替代不了这个判断。
+
+**v4.0 补充**：角色表回答"谁来做"，四支柱回答"怎么组织"。两者缺一不可。
+- 只有角色没有支柱 → "看起来像团队"，但 context rot / 知识不复用 / 一起幻觉
+- 只有支柱没有角色 → 结构干净，但缺乏异构视角
+- 正确做法：角色在上面跑，支柱在下面撑。详见 §〇 四支柱架构 + `references/managed-cognition.md`。
 
 ---
 
@@ -1477,6 +1546,7 @@ Anthropic 官方数据: 92% multi-agent优于single-agent的场景下，token用
 
 | 文件 | 内容 |
 |------|------|
+| `references/managed-cognition.md` | **四支柱架构（Context/Search/Verify/Memory）：底层骨架、Handoff结构、Memory分层协议、Gain公式** |
 | `references/agent-playbook.md` | Agent编排策略、输出管理、工具避坑、Context管理、搜索优化、**讨论机制**、交接机制、**多LLM集成**、**Temperature调优**、**Context 4种失败模式** |
 | `references/agent-environment.md` | **文件导航地图、交接文件机制、目录结构、PM环境维护职责** |
 | `references/agent-health.md` | **Agent状态自感知、状态板格式、自检规则、PM响应策略、上下文窗口管理、Memory Architecture** |
