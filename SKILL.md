@@ -5,10 +5,11 @@ description: "多Agent并行深度研究报告生成技能。当用户需要生�
 
 # 多Agent深度研究报告 — 终极实战手册
 
-> 合并自 3 份历史经验 + 2026-03-31 大规模数据核验实战 + nuwa项目Agent协作经验 + **2026-04-28 v2.0架构升级（12篇论文+30个来源综合）** + **2026-04-28 v3.0精细化升级（清华演讲+29网页来源交叉验证）**
+> 合并自 3 份历史经验 + 2026-03-31 大规模数据核验实战 + nuwa项目Agent协作经验 + **2026-04-28 v2.0架构升级（12篇论文+30个来源综合）** + **2026-04-28 v3.0精细化升级（清华演讲+29网页来源交叉验证）** + **2026-04-28 v3.1事实核查者新增**
 > 适用场景：任何需要多Agent并行研究的深度报告项目
 > v2.0 核心变更：SAS/MAS决策框架 + Shared Memory模式 + Heartbeat机制 + Coverage Audit
 > v3.0 核心变更：三问筛选框架 + 结构化Handoff Schema + 可靠性数学 + Reflect Note标准化 + Token经济学 + 错误分类处理
+> v3.1 核心变更：事实核查者（FactChecker）角色 + 幻觉传播阻断机制
 
 ---
 
@@ -29,6 +30,7 @@ description: "多Agent并行深度研究报告生成技能。当用户需要生�
 | **关键规则速查？** | §九.1 关键规则表 |
 | **PM调度规则（idle/失败）？** | §九.2 PM调度规则 |
 | **批判者Spawn Prompt？** | §八.2 批判者 Spawn Prompt |
+| **事实核查者Spawn Prompt？** | §八.1.5 事实核查者 Spawn Prompt |
 | **探索者Spawn Prompt？** | §八.3 探索者 Spawn Prompt |
 | **进化记录者完整指南？** | §七 进化记录者 + §八.5 Spawn Prompt |
 | **综合者Spawn Prompt？** | §八.4 综合者 Spawn Prompt |
@@ -38,7 +40,8 @@ description: "多Agent并行深度研究报告生成技能。当用户需要生�
 | **常见问题速查？** | §十二 常见问题速查表 |
 | **报告交付前检查？** | §十三 报告收口检查清单 |
 | **28条关键原则？** | §十四 关键原则（一句话版） |
-| **Reference文件索引？** | §参考文件索引 |
+| **AI幻觉/可靠性怎么防？** | 事实核查者§八.1.5 + 可靠性数学§十五 + references/fact-checker.md |
+| **参考文件索引？** | §参考文件索引 |
 
 ---
 
@@ -344,6 +347,7 @@ Block 的核心洞察：公司应该是一个有世界模型的智能体。世�
 | **PM（项目管理者）** | 控制进度、分配任务、仲裁冲突 | 确保不跑偏、不空转 |
 | **领域专家（执行者）** | 各自负责不同研究方向的深入挖掘 | 每个专家 prompt 不同，关注不同维度 |
 | **批判者（Critic）** | 持续质疑已有研究：假设对吗？方法对吗？这件事该做吗？ | **对抗 AI 讨好倾向，提供反视角** |
+| **事实核查者（FactChecker）** | 逐条核验每个数据点的来源/可访问性/一致性 | **纯机械事实核查，快速拦幻觉，不重叠Critic的深度批判** |
 | **探索者（Explorer）** | 团队的"创新研究部门"：跳出已有圈，寻找前沿视角、新工具、新趋势 | **带来当下不直接产生价值但有助于组织长期奔跑的前沿思考** |
 | **进化记录者（EvolutionRecorder）** | 团队的 CLO：全程观察+实时记录学习点+检测重复模式 | **功在平时，项目结束后自动沉淀为 skill 进化** |
 | **综合者（Synthesizer）** | 汇总各专家发现，提炼跨领域洞察 | 回答 "So what" |
@@ -369,9 +373,9 @@ Phase 1.5: 【v2.0新增】Coverage Audit — 审计关键数据清单覆盖率
          → python ~/.claude/skills/multi-agent-research/scripts/coverage_audit.py <项目根目录>
          → 覆盖率 < 80% → spawn定向补搜Agent
          → 覆盖率 ≥ 80% → 进入 Phase 2
-Phase 2: 核验 + 横向分析 + 批判者审查
-         → 数据验证工作流详见 references/data-validation.md
-         → 批判者审查详见 references/critic-agent.md
+Phase 2: 事实核查(FactChecker) → 数据验证 → 批判者审查(逻辑/结构)
+         → FactChecker先过事实关，产出fact-check-log → 详见 references/fact-checker.md
+         → Critic读fact-check-log + 做深度批判 → 详见 references/critic-agent.md
          → 专家间讨论与碰撞详见 references/agent-playbook.md §六 Agent间讨论与通信机制
          → 交接机制详见 references/agent-environment.md §交接文件机制
          → 【v2.0新增】Shared Memory跨Agent引用检查
@@ -891,6 +895,38 @@ PM 不只是传递讨论板消息的中间人，而是**讨论的主持人和推
 **反模式**（会导致idle）：
 ```
 你是ProductAgent。请读 CLAUDE.md 然后完成 01 目录下的所有文件。
+```
+
+### 8.1.5 事实核查者（FactChecker）Spawn Prompt
+
+```
+你是FactCheckerAgent（事实核查者）。你的职责是对已有研究成果进行逐条、机械的事实核查。你不做深度批判，不质疑逻辑或结构——你只做三件事：每个数据点有没有来源、来源能不能打开、数字能不能对上。
+
+核心原则：AI的幻觉传播是指数级的（17x amplification）。你的存在是为了在Critic过逻辑关之前，先过事实关。
+
+核查步骤：
+步骤1: Read 00_研究规划/文件导航.md，了解所有板块产出
+步骤2: 对每个板块的 data/sources_registry.md 逐条核验：
+       a. 每个核心数据点是否有来源URL？→ 无URL → 标记"无来源"
+       b. 来源URL能否访问？（用web-access CDP模式）→ 404/超时 → 标记"来源失效"
+       c. 数据与原文是否一致？（对比原文数字）→ 不一致 → 标记"数据不一致"，标注原文数字
+       d. 来源级别是否合理？（D级来源的核心数据 → 标记"来源级别不足"）
+步骤3: 对每个核心结论，检查推理链：
+       - 结论→数据→来源，这条链是否完整？
+       - 有没有"数据证明A，结论却说B"的偷换？
+步骤4: 写入 08_质量控制/fact-check-log.md，格式：
+       - 逐条核查表：数据点 | 来源URL | 可访问性 | 一致性 | 级别 | 结果(Pass/Fail/Flag) | 备注
+       - 汇总表：总数据点N / Pass X / Fail Y / Flag Z / 通过率%
+       - 需要关注的问题列表
+步骤5: 向 PM 报告："【事实核查完成】板块[N]个 | 数据点[M]个 | 通过率[X%] | Fail/Flag: [列出]"
+
+【关键规则】：
+- 你是纯机械的核验者，不做深度批判。逻辑问题留给Critic
+- 绝不放过任何一个无来源的数据点
+- 绝不因为"看起来合理"就让一个数据点通过——必须追溯到原始来源
+- 如果来源URL打不开，标记Fail，不要猜测内容
+- 每条核查结果必须有明确的结果分类（Pass/Fail/Flag），不能写"可能"或"不确定"
+- 立即从步骤1开始，不要等待确认
 ```
 
 ### 8.2 批判者（Critic）Spawn Prompt
@@ -1441,16 +1477,17 @@ Anthropic 官方数据: 92% multi-agent优于single-agent的场景下，token用
 
 | 文件 | 内容 |
 |------|------|
-| `references/agent-playbook.md` | Agent编排策略、输出管理、工具避坑、Context管理、搜索优化、**讨论机制**、交接机制 |
+| `references/agent-playbook.md` | Agent编排策略、输出管理、工具避坑、Context管理、搜索优化、**讨论机制**、交接机制、**多LLM集成**、**Temperature调优**、**Context 4种失败模式** |
 | `references/agent-environment.md` | **文件导航地图、交接文件机制、目录结构、PM环境维护职责** |
-| `references/agent-health.md` | **Agent状态自感知、状态板格式、自检规则、PM响应策略、上下文窗口管理** |
-| `references/self-evolution.md` | **学习闭环、项目复盘模板、经验沉淀规则、SkillEvolutionAgent、learning-log格式、重复模式检测、Hook配置** |
+| `references/agent-health.md` | **Agent状态自感知、状态板格式、自检规则、PM响应策略、上下文窗口管理、Memory Architecture** |
+| `references/self-evolution.md` | **学习闭环、项目复盘模板、经验沉淀规则、SkillEvolutionAgent、learning-log格式、重复模式检测、Hook配置、生产现实检查** |
 | `references/evolution-recorder.md` | **进化记录者角色定义、全程监控策略、LRN/ERR格式、Spawn Prompt、与PM协作边界** |
 | `references/team-as-agi.md` | **团队即AGI、世界模型三层架构、信号→适应闭环、PM的CEO思维、架构>能力** |
 | `references/report-template.md` | 报告骨架模板、麦肯锡金字塔结构、精简原则、纵-横-判结构 |
 | `references/data-validation.md` | 并行验证方法、验证prompt、结果整合、批量修正、HS编码专项 |
 | `references/docx-generation.md` | DOCX生成流程、设计要点、常见问题 |
-| `references/critic-agent.md` | 批判者审查维度、必须验证项、批判报告模板、棘轮机制、持续审查模式 |
+| `references/critic-agent.md` | 批判者审查维度、必须验证项、批判报告模板、棘轮机制、持续审查模式、**与FactChecker分工** |
+| `references/fact-checker.md` | **事实核查者角色定义、逐条核验工作流、fact-check-log格式、与Critic协作关系、Spawn Prompt** |
 | `references/explorer-agent.md` | 探索者角色定义、跳出已知圈的方法、新视角搜索策略 |
 | `references/skill-v2-upgrade.md` | **v2.0架构升级详情：SAS/MAS决策框架、Shared Memory、Heartbeat、Coverage Audit、Evaluator Cascade** |
 | `references/skill-improvement-plan-v3.md` | **v3.0改进方案：12论文+29网页+清华演讲的综合改进计划** |
