@@ -143,6 +143,7 @@ PM 也需要自检。当 PM 发现自己：
 | 角色 | 上下文特征 | 策略 |
 |------|-----------|------|
 | 领域专家 | 读的文件多（研究数据长） | 每完成一个子板块就写文件→重启新实例 |
+| 事实核查者(FactChecker) | 逐条核验，轻量操作 | 通常不需要重启 |
 | 事实核查者 | 读sources_registry+逐一URL访问 | 通常不需要重启，逐条核验是轻量操作 |
 | 批判者 | 读报告+在线验证 | 通常不需要重启，审查任务较集中 |
 | 探索者 | 搜索多、读的文件少 | 通常不需要重启，搜索是轻量操作 |
@@ -214,6 +215,24 @@ v3.0增加:
 | shared_memory/skills/ | Memory Bank | 增加cross-reference索引 |
 | Heartbeat Reflect | Reflection | 已有标准格式，良好 |
 | 研究假说板 | Derived State | 可增加变更历史 |
+
+### 7.5 90/10 Token比例与缓存策略
+
+Reddit 生产经验: ~90% tokens是输入（读来源/他人工作），仅10%是输出。
+
+**对我们的启示**:
+1. Shared Memory中记录"已读来源"可避免重复消耗
+2. 缓存是成本控制的关键，不是模型选择
+3. Agent应该记录自己读了哪些来源到reflect note中
+
+### 7.6 Concurrent Retrieval警告
+
+多agent同时读共享memory时最容易崩溃（Reddit）。
+
+**缓解策略**:
+1. 文件级别：每个Agent写自己的note文件，不直接修改共享文件
+2. atomic writes：先写临时文件，再mv到目标位置
+3. 冲突检测：PM在检查cross-reference时注意时间戳冲突
 
 ---
 
