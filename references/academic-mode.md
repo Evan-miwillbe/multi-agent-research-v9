@@ -47,7 +47,7 @@ PM 在 Phase 0 框架设计时，检测到以下任一信号即**激活学术模
 
 ## 学术模式在各 Phase 中的操作
 
-详见 SKILL.md §4.2 学术模式强制流程。核心：
+详见 SKILL.md §2.2 学术模式差异。核心：
 - Phase 0：创建论文分析板块 + 启动 EvolutionRecorder
 - Phase 0.5：PDF 提取（不等用户指示）
 - Phase 1：Agent 直接读 MinerU md，按结构化阅读顺序分析

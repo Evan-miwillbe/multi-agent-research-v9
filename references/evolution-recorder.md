@@ -101,7 +101,7 @@
 
 ### 八、Spawn Prompt
 
-见 `SKILL.md` §8.5 进化记录者 Spawn Prompt。
+见 `references/spawn-prompts.md` §1 进化记录者（CLO）Spawn Prompt。
 
 
 ---
@@ -181,7 +181,7 @@ PM 自动 spawn 一个 `复盘Agent`：
 ## 可复用的经验（沉淀到 skill）
 | 具体方法/技巧 | 应加入 skill 的哪个文件 | 具体怎么写 |
 |-------------|----------------------|-----------|
-| [例：交接摘要的"可以跳过的"字段很有用] | references/agent-environment.md | 在交接质量标准中强调此字段的重要性 |
+| [例：交接摘要的"可以跳过的"字段很有用] | references/memory-and-comms.md §1 | 在交接质量标准中强调此字段的重要性 |
 
 ## 数据不足板块
 | 哪个板块信息少 | 为什么 | 下次可以怎么加强 |
@@ -395,7 +395,7 @@ learning-log 中有两条记录：
   ERR-20260423-001: Agent context 过载未及时发现
   ERR-20260425-003: 另一项目中同样的 context 过载问题
 
-→ 触发升级：在 references/agent-health.md 的 PM 响应策略表中
+→ 触发升级：在 references/memory-and-comms.md 的 PM 响应策略表中
   新增一条 context 过载预警规则
 → 将两条记录的状态改为 "已沉淀"
 ```
@@ -466,7 +466,7 @@ cat << 'EOF'
 - 过往项目的 learning-log 是否有可复用的教训
 - 同类研究是否出现过相同的踩坑模式
 项目结束后，立即记录新发现到 learning-log
-详见：references/self-evolution.md
+详见：本文件附录 A 自进化机制详解
 </multi-agent-research: self-improvement>
 EOF
 ```
@@ -499,7 +499,7 @@ EOF
 
 ### 十、生产现实检查（v3.0 新增）
 
-> 本节详细内容已移至 `references/production-reality.md`，以下为交叉引用。
+> 本节为生产现实概要（原 production-reality.md 已并入本文件，此处仅留要点）。
 
 **核心统计**: 7949 个 Agent 已部署，仅 15% 正常工作（Prosus）。
 其余 85% 是 "learning experiences"——这正是 self-evolution 存在的理由。
@@ -509,9 +509,9 @@ EOF
 2. 失败是常态，learning-log 应该记录失败模式而不只是成功经验
 3. 15% 成功率意味着 85% 的尝试需要迭代
 
-**详细 7 大失效模式 + 缓解策略**: 见 `references/production-reality.md`
+**详细 7 大失效模式 + 缓解策略**: 见 `references/reliability-math.md`（7 大失效模式 + Anthropic+CORAL 实证）。
 
-**测试范式变化**: 传统 TDD 对 AI Agent 失效。替代方案见 production-reality.md §测试范式。
+**测试范式变化**: 传统 TDD 对 AI Agent 失效——AI 输出不确定，需用 Evaluator Cascade（见 SKILL.md §5.1）替代固定断言。
 
 ---
 

@@ -531,7 +531,7 @@ PM spawn 新 Agent 前必须：
   - 开始重复之前说过的话
   - 读了很多但产出变少（注意力涣散）
 
-**与 §6.5 Compaction 区别**：Compaction 是 PM 主动重启 Agent；`/clear` 是 Agent 自主、原地重启。日常用 `/clear`，context 严重过载用 Compaction。
+**与 Compaction 区别**（详见 `references/memory-and-comms.md` Compaction 协议）：Compaction 是 PM 主动重启 Agent；`/clear` 是 Agent 自主、原地重启。日常用 `/clear`，context 严重过载用 Compaction。
 
 详情（90/10 token 比、衰减公式、Memory Architecture、Lost in Middle、L0-L3 Context 分层、Compaction 协议、CORAL 自主模式）→ `references/memory-and-comms.md`
 

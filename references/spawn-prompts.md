@@ -22,7 +22,7 @@
 
 1.1 Read 00_研究规划/learning-log.md（如果不存在则 Write 创建空模板）
 1.2 Read ~/.claude/skills/multi-agent-research/references/learning-history.md（吸收历史教训）
-1.3 在 agent状态板.md 第 2 行写入自己的 spawn 时间戳（让主 CC §0.4 自检通过）
+1.3 在 agent状态板.md 第 2 行写入自己的 spawn 时间戳（让主 CC §0.6 自检通过）
 1.4 在讨论板发首条消息：📒 CLO 已就位，开始全程监控（每 60s 扫描）
 
 ---
@@ -90,7 +90,7 @@
 4.2 【自迭代闭环】Read ~/.claude/skills/multi-agent-research/references/learning-history.md
    → 从本次 learning-log 中**提取 ≤5 条对 skill 本身的纠正**（不是研究内容的教训，是 skill 流程的教训）：
      选取标准：影响下次启动 skill 时主 CC 该怎么做，而不是研究本身的发现
-     示例：✅ "P0 - 主 CC 跳过了 §0.4 自检 → 下次必须先跑自检"
+     示例：✅ "P0 - 主 CC 跳过了 §0.6 自检 → 下次必须先跑自检"
            ❌ "本次发现某市场规模数据有误"（这是研究内容，不是 skill 流程）
 
 4.3 用 Edit 工具追加到 learning-history.md（在文件末尾插入）：

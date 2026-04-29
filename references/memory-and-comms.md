@@ -844,7 +844,7 @@ curl -s "https://export.arxiv.org/api/query?search_query=all:关键词&max_resul
 - **你可以跳过的**：明确告诉对方不用读的内容（这是减轻注意力的关键）
 - **我的疑虑**：不确定的东西，留给对方判断
 
-详见 `references/agent-environment.md` 交接文件机制。
+详见本文件 §1 交接文件机制。
 
 #### 7.2 文件导航
 
@@ -858,7 +858,7 @@ curl -s "https://export.arxiv.org/api/query?search_query=all:关键词&max_resul
 
 PM 在 Phase 0 初始化文件导航，每个 Agent 产出文件后向 PM 报告，PM 更新导航。
 
-详见 `references/agent-environment.md` 文件导航地图。
+详见本文件 §1 文件导航地图。
 
 #### 7.3 上下文过滤原则
 
