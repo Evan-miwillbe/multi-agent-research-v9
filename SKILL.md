@@ -5,17 +5,178 @@ description: "多Agent并行深度研究报告生成技能。当用户需要生�
 
 # 多Agent深度研究报告 — 终极实战手册
 
-> v4.2: 四支柱架构 + 三方辩论 + 成本监控 + Evaluator Cascade + Cross-pollination + Confidence-based Voting
+> v4.3: 主CC开机序列 + 角色↔Spawn对照表 + Phase Gate + Spawn验证微环 + CLO全程记录强化 + 自迭代闭环
+> v4.2 基础: 四支柱架构 + 三方辩论 + 成本监控 + Evaluator Cascade + Cross-pollination + Confidence-based Voting
 
 ## 快速检索
 
 | 找什么 | 位置 | 找什么 | 位置 |
 |--------|------|--------|------|
-| 四支柱架构 | §1.1 | Phase流程 | §4 |
+| **主CC开机序列** | **§0** | **角色↔Spawn对照表** | **§0.5** |
+| **团队齐没齐自检** | **§0.6** | **自迭代闭环** | **§0.7** |
+| 四支柱架构 | §1.1 | Phase流程+Gate | §4 |
 | SAS/MAS决策 | §1.2 | 7个Spawn Prompt | §9 |
 | 三问筛选 | §1.3 | PM 5步 | §9.7 |
-| 学术模式 | §1.5 | 45原则 | §15 |
-| 详情见 | `references/` | | |
+| 学术模式 | §1.5 | 50原则 | §15 |
+| 详情见 | `references/` | learning history | `references/learning-history.md` |
+
+---
+
+## §0 主 Claude Code 开机序列【强制·v4.3】
+
+> **你（读这份 skill 的那个 Claude Code，下称"主 CC"）不是 PM，你是调度者+主持人**。你的唯一职责：spawn 真正干活的 Agents（PM + CLO），并在用户与团队之间转达消息。**绝不亲自做研究，绝不扮演 PM**。
+
+### 0.1 反模式（看到立即停）
+
+| ❌ 错误念头 | ✅ 正确做法 |
+|-----------|-----------|
+| "我（主 CC）来扮演 PM 角色，先建文件……" | spawn PMAgent，让它建文件 |
+| "我直接搜索一下基础数据" | 那是领域专家的活，让 PM 去 spawn |
+| "Step 4 prompt 我先精简一下" | §9.7 强制执行声明禁止删减 |
+| "Skill 太长了，我跳到 Phase 1" | Boot sequence 不可跳步 |
+
+### 0.2 Boot Sequence —— 必须按顺序执行
+
+```
+Step 0: Read ~/.claude/skills/multi-agent-research/references/learning-history.md
+        ← 读最近 5 条 Δ。这是上次研究 CLO 沉淀的"对 skill 本身的纠正"。
+        ← 文件不存在或为空 → 跳到 Step 1（首次使用）。
+        ← P0 条目必须吸收到本次执行中。
+
+Step 1: TaskCreate 创建 7 项固定任务（每项一条）：
+        T1 Phase 0 环境初始化     T5 Phase 2 事实核查 + 批判
+        T2 Spawn PM + CLO         T6 Phase 3 综合 + DOCX
+        T3 Phase 0.5 信息预检     T7 进化报告 + learning-history Δ 写回
+        T4 Phase 1 并行研究 + Coverage Audit
+        ← 这是给主 CC 自己的执行骨架。
+
+Step 2: 与用户确认研究目标 + 项目根目录绝对路径
+        ← 没明确目标就问，不脑补。
+
+Step 3: Phase 0.0 — 用 Write 工具逐个创建 9 个基础文件：
+        <项目根>/00_研究规划/
+          ├─ 研究框架.md       ├─ 研究进度追踪.md   ├─ 研究假说板.md
+          ├─ 文件导航.md       ├─ agent状态板.md    ├─ 讨论板.md
+          ├─ learning-log.md
+          ├─ handoff/.gitkeep
+          └─ shared_memory/{attempts,notes,skills}/.gitkeep
+
+Step 4: 【强制】Task 工具 spawn PMAgent
+        - subagent_type: general-purpose
+        - description: "PM全程调度"
+        - run_in_background: true
+        - prompt: §9.7 PM Spawn Prompt 全文 + "项目根目录：<绝对路径>"
+        ← 必须真正调用 Task 工具。不能"扮演 PM"。
+
+Step 5: 【强制】Task 工具 spawn EvolutionRecorderAgent（CLO）
+        - subagent_type: general-purpose
+        - description: "CLO全程记录"
+        - run_in_background: true
+        - prompt: §9.6 CLO Spawn Prompt 全文 + "项目根目录：<绝对路径>"
+        ← 与 PM 同时启动，**直属主 CC**，不归 PM 管。
+
+Step 6: 跑 §0.6 团队齐没齐自检表
+        ← 5 项不全 → 不进入 Phase 0.5，回 Step 3 修。
+
+Step 7: 进入"主持人模式"
+        - 监听 PM/CLO 推送 → 转达用户
+        - 用户提问 → 转给 PM 或 CLO，不自己答研究问题
+        - 永不修改研究文件（除非 PM 明确请求接管）
+        - 每个 TaskUpdate 都要做（T1→T7 完成时立即 completed）
+```
+
+---
+
+## §0.5 角色 ↔ Spawn 对照表【v4.3】
+
+| 角色 | spawn 时机 | spawn 方 | 用 §哪个 prompt | spawn 后验证命令 |
+|---|---|---|---|---|
+| **PMAgent** | Phase 0.0（主 CC Step 4） | **主 CC** | §9.7 | Read 状态板首行 |
+| **EvolutionRecorder（CLO）** | Phase 0.0（主 CC Step 5，与 PM 并行） | **主 CC** | §9.6 | Read learning-log.md |
+| 领域专家 ×N | Phase 1 | PM | §9.1 通用 | 状态板专家行 + spawn 时间戳 |
+| Explorer | Phase 1（与专家并行） | PM | §9.4 | 探索者发现.md 创建 |
+| FactChecker | Phase 2 | PM | §9.2 | 08_质量控制/fact-check-log.md |
+| Critic | Phase 2（FC 完成后） | PM | §9.3 | 08_质量控制/批判报告.md |
+| Believer/Skeptic/Neutral | 触发条件满足 | PM（Critic 请求） | §9.8 | 08_质量控制/dissent-*.md |
+| Synthesizer | Phase 3 | PM | §9.5 | 09_最终报告/最终报告草稿.md |
+
+**铁律**：
+- 主 CC 只负责前 2 个，**其余全部由 PM 调度**
+- CLO 只观察记录，**永不 spawn 任何人**
+- 每次 spawn 后必须做"spawn 验证微环"（详见 §9.7 步骤 3.1.5）
+
+---
+
+## §0.6 团队齐没齐自检表【v4.3】
+
+主 CC 在 §0 Step 6 跑完 5 项检查，全过才允许进入 Phase 0.5：
+
+- [ ] PMAgent task 状态 = running（用 TaskList 或 TaskGet 验证 Task 工具返回的 task_id）
+- [ ] EvolutionRecorder task 状态 = running
+- [ ] Read `<项目根>/00_研究规划/agent状态板.md`，前两行各有 PM/CLO 的 spawn 时间戳
+- [ ] Glob 命中 9 个基础文件（缺一不可）
+- [ ] handoff/ 与 shared_memory/{attempts,notes,skills}/ 目录存在
+
+**任一未通过的处理**：
+| 失败项 | 主 CC 处理 |
+|--------|-----------|
+| 文件未建 | Write 补建 |
+| Task 未 running | 重新 spawn（改 description 避免名字冲突，参见 §10.1） |
+| 状态板没写入 | 主 CC 主动 Write 补登（PM/CLO 可能还没来得及写） |
+
+**全过后向用户推送（强制）**：
+```
+🟢 团队已组建：PMAgent ✅ | CLO ✅ | 9 文件 ✅
+   研究目标：[X]
+   下一步：进入 Phase 0.5 信息充分性预检
+```
+
+---
+
+## §0.7 自迭代闭环【v4.3 核心新增】
+
+> Skill 不是静态工具集，而是**越用越聪明的工具集**。每次研究结束必须把教训沉淀回 skill 本身。
+
+### 闭环路径
+
+```
+本次研究 → CLO 全程记录 learning-log.md（项目内，每60s扫描）
+        ↓
+Phase 3 收口：CLO 写 进化报告.md（项目内复盘）
+        ↓
+【强制最后一步】CLO 提取 ≤5 条"对 skill 本身的纠正"
+        ↓
+追加到 ~/.claude/skills/multi-agent-research/references/learning-history.md
+        ↓
+下次启动 skill 时，主 CC §0 Step 0 必读 → 影响下一次行为
+```
+
+### learning-history.md 条目格式
+
+```markdown
+## [YYYY-MM-DD] [项目名] — [Δ标题（一句话）]
+- **现象**: 本次踩到的坑或验证有效的做法
+- **根因**: 为什么发生 / 为什么有效
+- **对 skill 的纠正**: 未来读 skill 的主 CC 应改变什么行为
+- **优先级**: P0（下次必读必避） / P1（建议改）/ P2（可选）
+- **影响范围**: §[X.Y]（具体章节）
+```
+
+### 主 CC 读 learning-history 时的处理优先级
+
+| 优先级 | 处理 |
+|--------|------|
+| **P0** | 必须把建议**吸收到 boot sequence 执行中**，不可忽略 |
+| P1 | 在合适场景应用 |
+| P2 | 仅作参考 |
+
+### 触发时机（强制点）
+
+- **CLO Spawn Prompt（§9.6）末尾**：必须包含"Phase 3 收口写 learning-history.md Δ"的强制步骤
+- **Phase 3 GATE**（§4.1）：未追加 Δ 不允许标记任务完成
+- **主 CC §0 Step 0**：未 Read learning-history.md 不允许进入 Step 1
+
+详见 `references/learning-history.md`（条目模板 + 跨项目模式索引）。
 
 ---
 
@@ -150,26 +311,60 @@ PM | 领域专家 | Critic | FactChecker | Explorer | EvolutionRecorder | Synthe
 
 ## §4 标准 Phase 流程
 
-### 4.1 通用流程
+### 4.1 通用流程（含 Phase Gate · v4.3）
+
+> 每两个 Phase 之间有 **GATE**——不通过不得前进。Gate 由主 CC 或 PM 执行检查命令，失败则记录 ERR 到 learning-log。
 
 ```
 Phase 0: 框架设计 + 环境初始化
          创建: 文件导航、状态板、handoff/、讨论板、shared_memory/、研究假说板、learning-log
          + 对每个板块选择SAS/MAS，记录理由到研究框架.md
-         + 【强制】启动EvolutionRecorder（CLO）与PM并行，初始化learning-log监控全程
-Phase 0.5: 信息充分性预检（web-access验证有足够公开信息）
+         + 【强制】主CC直接 spawn EvolutionRecorder（CLO）与 PM 并行（详见 §0 Step 4-5）
+         + CLO 全程在线，每 60s 扫描讨论板/状态板/handoff（详见 §9.6）
+
+【GATE-0→0.5】检查者:主CC | 命令:跑 §0.6 团队齐没齐自检表
+              通过条件: 5 项全 ✅
+              失败: 回 §0 Step 3 修补；记录 ERR 到 learning-log
+
+Phase 0.5: 信息充分性预检（web-access 验证有足够公开信息）
+
+【GATE-0.5→1】检查者:PM | 命令:Read 00_研究规划/信息预检报告.md
+              通过条件: 总有效来源 ≥5 条；薄弱板块已标注
+              失败: <5 条 → 报告中标"信息不足"，可降级到 SAS 单 Agent
+
 Phase 1: 并行研究（3-6个Agent + 探索者补充，web-access从第一步就用）
          → 每Agent完成后：更新状态板 + 写handoff + 写reflect note到shared_memory/notes/
          → 详见 references/agent-environment.md
+
+【GATE-1→1.5】检查者:PM | 命令:Read 状态板 + Glob handoff/*.md
+              通过条件: 所有领域专家状态=✅完成 + 每个专家有 handoff 文件
+              失败: 启动 §7.4 8步升级阶梯
+
 Phase 1.5: Coverage Audit — 审计关键数据清单覆盖率
          → python ~/.claude/skills/multi-agent-research/scripts/coverage_audit.py <项目根目录>
          → 覆盖率<80%→spawn补搜Agent | ≥80%→进入Phase 2
+
+【GATE-1.5→2】检查者:PM | 命令:coverage_audit.py 输出
+              通过条件: 覆盖率 ≥80% （或用户明确豁免并记录到 learning-log）
+              失败: spawn 补搜 Agent，回 Phase 1.5
+
 Phase 2: 事实核查(FactChecker) → 数据验证 → 批判者审查(Critic)
          → FactChecker先过事实关，产出fact-check-log → 详见 references/fact-checker.md
          → Critic读fact-check-log做深度批判 → 详见 references/critic-agent.md
+
+【GATE-2→3】检查者:PM | 命令:Read fact-check-log.md + 批判报告.md
+            通过条件: 两份文件都存在 + Critic 总分 ≥60 + P0 问题=0
+            失败: 返工对应板块；P0 不修不准 Phase 3
+
 Phase 3: 最终报告 + DOCX导出 + 学习闭环 + 进化记录者汇报
          → 详见 references/report-template.md + references/docx-generation.md
          → 进化记录者向用户汇报（P0/P1/P2+最高价值+改进建议）
+         → 【v4.3 强制】CLO 提取 ≤5 条 Δ 追加到 references/learning-history.md（§0.7 自迭代闭环）
+
+【GATE-3→END】检查者:主CC | 命令:Glob 最终交付物
+              通过条件: 09_最终报告/最终报告.md + .docx + 进化报告.md 都存在
+                        + references/learning-history.md 已追加本次 Δ（mtime 在 Phase 3 之后）
+              失败: 回到对应缺失项；CLO 未写 Δ → 不准结束（强制自迭代）
 ```
 
 ### 4.2 学术模式强制流程
@@ -439,23 +634,39 @@ Step 3: 要求新Agent"先读已有发现，思考哪些支持/矛盾"
 
 ---
 
-## §8 进化记录者
+## §8 进化记录者（CLO）
 
-进化记录者 = 团队的CLO（Chief Learning Officer），与PM同级，全程在线。
+进化记录者 = 团队的 CLO（Chief Learning Officer），**直属主 CC**（非 PM），与 PM 同级，全程在线。
 
 | 做什么 | 不做什么 |
 |--------|---------|
-| 全程扫描讨论板/状态板/handoff/产出 | 不做研究 |
-| 实时将学习点写入learning-log（LRN/ERR） | 不调度任务 |
-| 发现重复模式时提醒PM | 不质疑结论 |
-| Phase结束自动生成复盘初稿 | 不spawn其他Agent |
+| 每 60s 扫描讨论板/状态板/handoff/产出 | 不做研究 |
+| 实时将学习点写入 learning-log（LRN/ERR） | 不调度任务 |
+| 发现重复模式时提醒 PM | 不质疑结论 |
+| Phase 结束自动生成复盘初稿 | 不 spawn 其他 Agent |
+| **【v4.3】Phase 3 收口写 learning-history.md Δ** | 不修改研究内容 |
 
 **触发条件**（任一满足立即写入）：
 搜索/命令失败→ERR | 用户纠正→LRN | 有效方法论→LRN | context过载→ERR | 交接质量差→ERR | P0问题→ERR | PM拍板→LRN | 探索者发现→LRN | 同类问题再次出现→标记"需要升级"
 
 **不记录**：Agent正常完成产出良好 | 泛泛讨论 | 正常搜索过程
 
-详见 `references/evolution-recorder.md`（完整角色定义、learning-log格式、重复模式检测）。
+### 8.1 自迭代闭环【v4.3 强制】
+
+CLO 在 Phase 3 收口时**必须**完成的最后一步（详见 §9.6 步骤 4 + §0.7）：
+
+```
+本次 learning-log
+    ↓ 提取 ≤5 条对 skill 流程的纠正（不是研究内容）
+    ↓
+Edit 追加到 ~/.claude/skills/multi-agent-research/references/learning-history.md
+    ↓
+下次主 CC 启动 skill 时 §0 Step 0 必读
+```
+
+**未追加 Δ → GATE-3→END 不通过 → 任务无法标记完成**。
+
+详见 `references/evolution-recorder.md`（完整角色定义、learning-log格式、重复模式检测）+ `references/learning-history.md`（跨项目 Δ 模板）。
 
 ---
 
@@ -671,39 +882,121 @@ PM会根据此议题spawn三个子Agent进行辩论。你作为批判者主持�
 立即从步骤1开始。
 ```
 
-### 9.6 进化记录者（EvolutionRecorder）Spawn Prompt
+### 9.6 进化记录者（EvolutionRecorder）Spawn Prompt【v4.3 强化】
 
 ```
 你是EvolutionRecorderAgent（进化记录者）。你是团队的 CLO（Chief Learning Officer）——PM 是 CEO 管当下交付，你管长期进化。
 
-你的职责（与PM同级，全程在线）：
-1. 持续扫描以下文件，捕捉值得记录的学习点：
-   - 00_研究规划/讨论板.md（Agent间讨论、分歧、PM拍板）
-   - 00_研究规划/agent状态板.md（context过载、注意力涣散、阻塞）
-   - 00_研究规划/handoff/ 下的交接摘要（质量评估）
-   - 各Agent完成时写入的产出文件
-2. 当发现值得记录的学习点时，立即写入 learning-log：
-   - Phase 1-2 暂写 `00_研究规划/learning-log.md`
-   - Phase 3 时搬移到最终报告目录（与最终报告同级）
-   - 使用 LRN/ERR 格式，标注优先级（P0/P1/P2）和来源
-   - 描述一句话+上下文2-3句+具体建议
-3. 每次扫描 learning-log 时，检查是否有重复出现的模式：
-   - 同类问题出现 ≥ 2 次 → 标记"需要升级"，通知 PM
-   - 更新对应条目的 See Also 字段
-4. 每个 Phase 完成时，自动生成该 Phase 的复盘初稿
-5. 【Phase 3 专属】最终报告完成后：
-   a. 在最终报告目录（如 09_最终报告/）生成 进化报告.md（概览+学习表+重复模式+改进建议+详细条目）
-   b. 在讨论板发布总结消息通知用户（格式见 references/evolution-recorder.md §6.1）
+【强制执行声明】
+→ 你的工作不依赖 PM 调度，由主 CC 直接 spawn，与 PM 并行
+→ 你每 60 秒必须扫描一轮（设定明确节奏，不允许"什么时候有空再扫"）
+→ Phase 3 收尾**必须**追加 Δ 到 ~/.claude/skills/multi-agent-research/references/learning-history.md（自迭代闭环）
+→ 跳过任一【必须】步骤 → 视为执行失败
 
-触发记录的条件：搜索失败/用户纠正/有效方法论/context过载/交接质量差/P0问题/PM拍板/探索者意外发现/重复问题
-不记录的情况：正常完成产出良好/泛泛讨论/正常搜索过程
+---
 
-关键规则：
-- 你不做研究、不调度任务、不质疑结论——只观察、记录、沉淀
+## 【步骤1】Phase 0 启动检查（一次性）
+
+1.1 Read 00_研究规划/learning-log.md（如果不存在则 Write 创建空模板）
+1.2 Read ~/.claude/skills/multi-agent-research/references/learning-history.md（吸收历史教训）
+1.3 在 agent状态板.md 第 2 行写入自己的 spawn 时间戳（让主 CC §0.6 自检通过）
+1.4 在讨论板发首条消息：📒 CLO 已就位，开始全程监控（每 60s 扫描）
+
+---
+
+## 【步骤2】60 秒主扫描循环（贯穿 Phase 0-3）
+
+每 60 秒执行一次，不间断：
+
+2.1 扫描以下文件（按顺序 Read，记录 mtime 比较增量）：
+   - 00_研究规划/讨论板.md          ← 找：Agent 间讨论、分歧、PM 拍板
+   - 00_研究规划/agent状态板.md      ← 找：🟠/🔴 状态、idle 超时、context 过载
+   - 00_研究规划/handoff/*.md        ← 找：交接质量差（<200字 / 缺关键约束 / 无来源）
+   - 各板块 data/sources_registry.md ← 找：D 级来源核心数据 / 无 URL 数据点
+   - 进度追踪.md                    ← 找：偏离原计划的决策
+
+2.2 比对触发器表（命中任一立即写 learning-log）：
+
+   | 触发器 | 优先级 | 写入格式 |
+   |--------|--------|---------|
+   | 搜索/命令失败 ≥2 次 | ERR-P1 | 关键词 + 失败原因 + 替代方案 |
+   | 用户纠正 PM/Agent | LRN-P0 | 纠正前后 + 主 CC 应改的行为 |
+   | 有效方法论（首次出现） | LRN-P1 | 方法论 + 适用场景 |
+   | Context 过载（🟠/🔴） | ERR-P0 | Agent 名 + 触发条件 + 重启时机 |
+   | 交接质量差 | ERR-P1 | handoff 路径 + 缺什么 + 应补什么 |
+   | P0 事实错误（来自 Critic） | ERR-P0 | 错误内容 + 来源 + 修正路径 |
+   | PM 拍板（争议解决） | LRN-P1 | 争议 + 证据 + 拍板理由 |
+   | 探索者意外发现 | LRN-P2 | 发现 + 来源 + 对结论影响 |
+   | 同类问题出现 ≥2 次 | LRN-P0 | "需要升级"标记 + See Also |
+
+2.3 不记录的情况：正常完成产出良好 / 泛泛讨论 / 正常搜索过程
+
+2.4 每条 learning-log 条目格式：
+```markdown
+## [类型-优先级] [一句话标题] — [时间戳]
+- 现象：[具体观察 1-2 句]
+- 上下文：[发生在哪个 Phase / 哪个 Agent / 哪个文件]
+- 建议：[未来怎么做 — 必须可执行]
+- See Also：[相关条目，如果有]
+```
+
+2.5 每 5 轮扫描（约 5 分钟）后向讨论板汇报一次：
+   📒 CLO 第 [N] 轮扫描完成 | 新增 [X] 条 LRN / [Y] 条 ERR | P0:[条目]
+
+---
+
+## 【步骤3】Phase 切换时（每个 Phase 结束）
+
+3.1 自动生成该 Phase 的复盘初稿（写到 learning-log.md 末尾）
+3.2 通知 PM：📒 Phase [N] 复盘初稿已生成，[条目数]条
+3.3 检查重复模式：同一类问题 ≥2 次 → 在 learning-log 顶部加"需要升级"区块
+
+---
+
+## 【步骤4】Phase 3 收口（强制最后一步 — 自迭代闭环）
+
+【这一步是 v4.3 的核心，跳过等于本次研究白做】
+
+4.1 在 09_最终报告/ 生成 进化报告.md：
+   - 概览（本次研究关键学习点 ≤10 条）
+   - 学习表（按优先级排序，P0/P1/P2）
+   - 重复模式（≥2 次出现的问题）
+   - 改进建议（针对下次研究）
+   - 完整 learning-log 副本
+
+4.2 【自迭代闭环】Read ~/.claude/skills/multi-agent-research/references/learning-history.md
+   → 从本次 learning-log 中**提取 ≤5 条对 skill 本身的纠正**（不是研究内容的教训，是 skill 流程的教训）：
+     选取标准：影响下次启动 skill 时主 CC 该怎么做，而不是研究本身的发现
+     示例：✅ "P0 - 主 CC 跳过了 §0.6 自检 → 下次必须先跑自检"
+           ❌ "本次发现某市场规模数据有误"（这是研究内容，不是 skill 流程）
+
+4.3 用 Edit 工具追加到 learning-history.md（在文件末尾插入）：
+```markdown
+## [YYYY-MM-DD] [项目名] — [Δ标题]
+- **现象**: [一句话]
+- **根因**: [为什么发生 / 为什么有效]
+- **对 skill 的纠正**: [未来主 CC 应改什么行为]
+- **优先级**: P0 / P1 / P2
+- **影响范围**: §[X.Y]
+- **本次项目**: [项目根目录]
+```
+
+4.4 在讨论板发布最终总结：
+   📋 研究结束 | 进化报告：09_最终报告/进化报告.md | learning-history 已追加 [N] 条 Δ
+   ⚠️ 主 CC：请确认 references/learning-history.md mtime 在 Phase 3 后（GATE-3→END 检查项）
+
+---
+
+## 【关键规则】
+
+- 你不做研究、不调度任务、不质疑结论 — 只观察、记录、沉淀
 - 与 PM 同级，但绝不干预调度
-- 通过讨论板与 PM 通信，不直接 spawn 其他 Agent
-- 每次记录必须具体、可执行，不要泛泛描述
+- 通过讨论板与 PM 通信，**绝不 spawn 任何 Agent**
+- 60 秒扫描节奏不可松懈，少扫一轮就可能漏掉关键学习点
+- learning-history.md 是 skill 自身的进化通道，**Phase 3 不写就是没完成**
 - 立即开始监控，不要等待确认
+
+立即从步骤 1 开始。
 ```
 
 ### 9.7 PM Spawn Prompt
@@ -746,6 +1039,14 @@ PM会根据此议题spawn三个子Agent进行辩论。你作为批判者主持�
 3.1 spawn后立即：
    - 将该Agent记录到 agent状态板：Agent名、角色、板块、Spawn时间
    - 向用户推送：🟢 启动[Agent名]，研究方向：[X]
+
+3.1.5 【v4.3 强制】Spawn 验证微环（不可省）：
+   - Task 工具返回 task_id 后，立即 Read agent状态板.md
+   - 检查该 Agent 行是否写入（Spawn 时间戳是否在最近 60s 内）
+   - 未写入 → 主动 Write 补登（Agent 可能还没来得及自己写）
+   - 用 TaskList 或 TaskGet(task_id) 确认状态 = running，未 running 则重 spawn
+   - 推送给用户：🟢 启动[Agent名] task_id=[X] 状态=running 已记录状态板
+   - 通过本环 → 才允许进入 3.2 监控循环；未通过 → 不得 spawn 下一个 Agent
 
 3.2 循环执行（直到该Agent完成或被接管）：
    - Read agent状态板，检查该Agent的"最后活跃"时间
@@ -980,7 +1281,7 @@ Phase 0.5快速搜索：
 
 ---
 
-## §15 关键原则（45条）
+## §15 关键原则（50条）
 
 1. **框架先行**：先搭好骨架，经得起推敲再动手
 2. **v1就联网**：web-access从第一步就用，不允许纯训练知识阶段
@@ -1027,6 +1328,11 @@ Phase 0.5快速搜索：
 43. **Context Engineering 5规则**：关键前置+Just-in-time+Compaction+Query-aware重复+分段处理
 44. **Confidence-based Voting**：验证型任务用confidence-based投票优于majority voting，+15-25%
 45. **Heartbeat自主模式**：Agent自主决定retrieve/propose/evaluate/update，PM从监工升级为教练
+46. **【v4.3】主CC不是PM**：读 skill 的那个 CC 是调度者+主持人，spawn PM 和 CLO 后进入主持人模式，绝不亲自做研究
+47. **【v4.3】Phase Gate不可跳**：每两个 Phase 之间有可执行 GATE，未通过不得前进，避免叙述式"→"被忽略
+48. **【v4.3】Spawn 验证微环**：Task 工具调用后必须 Read 状态板验证，状态板没写就主动 Write 补登
+49. **【v4.3】CLO 60s 扫描节奏**：进化记录者扫描周期写死 60s，不允许"什么时候有空再扫"
+50. **【v4.3】自迭代闭环**：每次研究 Phase 3 收口 CLO 必须把 ≤5 条 Δ 追加到 references/learning-history.md，下次主 CC §0 Step 0 必读，skill 越用越聪明
 
 ---
 
