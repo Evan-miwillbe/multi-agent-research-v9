@@ -89,6 +89,22 @@ Step 7: 进入"主持人模式"
         - 用户提问 → 转给 PM 或 CLO，不自己答研究问题
         - 永不修改研究文件（除非 PM 明确请求接管）
         - 每个 TaskUpdate 都要做（T1→T7 完成时立即 completed）
+
+        【v5.3 并发控制】并行 Agent 上限 5 个（含 PM + CLO + 专家）
+        ← 超过 5 个触发 429 限速（已验证 3 次）
+        ← 分批策略：先启动 3 专家 + PM + CLO = 5，等一批完成再启下一批
+
+        【v5.3 二级 spawn 降级】每 90s 用 Glob 检查板块产出目录
+        ← Phase 1 开始 90s 后如果板块目录仍为空 → PM 二级 spawn 可能失败
+        ← 自动降级：主 CC 直接 spawn 领域专家（绕过 PM 二级 spawn）
+        ← 降级后更新执行模式记录.md 标记 "SAS-直管专家" + 降级原因
+
+        【v5.3 进度验证】每个 TaskUpdate completed 前，必须用 Glob/Bash 验证对应产出文件存在且非空
+        ← 不可仅凭 Agent 声称完成就标记 completed（已踩坑 4 次）
+
+        【v5.3 CLO 重 spawn】CLO 单次任务模式 spawn 后会退出，不持续运行
+        ← 主 CC 在 Phase 切换时（Phase 1→2, Phase 2→3）重新 spawn CLO
+        ← 每次 spawn 时附带当前 Phase 状态，让 CLO 从正确位置继续
 ```
 
 ### 0.5 角色 ↔ Spawn 对照表
@@ -189,6 +205,8 @@ Step 7: 进入"主持人模式"
 
 > 每两个 Phase 之间有 **GATE**——不通过不得前进。Gate 由主 CC 或 PM 执行检查命令，失败则记录 ERR 到 learning-log。
 
+**【v5.3 Phase Gate 铁律】** Gate 检查必须验证**文件存在且非空**，不可仅凭 Agent 声称完成就通过（已踩坑 4 次）。每次通过 Gate 时同步更新进度追踪.md（原子化绑定——写文件和更新进度不可分离）。
+
 ### 2.1 通用 Phase 流程
 
 ```
@@ -234,6 +252,7 @@ Phase 2: 验证 + 批判
 
 【GATE-2→2.5】Critic 审查通过：上述 4 项全 ✅
   失败：Critic 总分 <60 → 令 Critic 重审；P0 清单缺失 → 退回 Critic
+  **【v5.3 QC 拦截门】** 08_质量控制/ 目录必须非空（fact-check-log.md 和 批判报告.md 存在且 >100 字节）→ 空目录 = QC 被跳过，不允许通过（已踩坑 3 次）
 
 Phase 2.5: P0 强制修复 + 数据口径统一【v5.2 新增】
   目标：修完所有 P0，统一跨报告数据口径，确保 Phase 3 只做纯整合
@@ -801,6 +820,7 @@ Phase 3 收口：CLO 写 进化报告.md（项目复盘）
 
 ---
 
+*v5.3 实战升级：2026-05-02 | 从 learning-history 跨项目重复模式升级 6 条到 SKILL.md 正文（Phase Gate 实质检查 / 进度原子化绑定 / QC 拦截门 / spawn 并发上限 / 二级 spawn 降级 / CLO 重 spawn 机制）*
 *v5.2 实战补完：2026-05-02 | 从 learning-history 吸收 4 P0 + 5 P1（spawn 心跳 30s / 共享参数注入 / Phase 3 拆 2.5+3 / Gate 最小检查清单 / 数据口径统一 / 执行模式记录 / web-access 强制）*
 *v5.0 重构：1382→647 行（-53%），31→13 references（-58%）| 设计 Opus 4.7 | 备份 SKILL.v4.3.backup.md / SKILL.v4.2.backup.md*
 *综合自：中美 AI 竞争研究、泳池机器人出口策略 v1-v3、雅思备考 v4.0、nuwa 蒸馏经验、12 论文 + 29 来源（已归档至 _research-sources/）*
