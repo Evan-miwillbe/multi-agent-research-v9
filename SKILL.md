@@ -22,6 +22,7 @@ description: "多Agent并行深度研究报告生成技能。当用户需要生�
 | 通信与记忆 4 机制 | §4 | **/clear 上下文清零** | **§4.5** |
 | 质量与成本控制 | §5 | **质量红线 10 条 + 术语统一** | **§5.5-5.6** |
 | 15 关键原则 | §7 | 速查（FAQ + 检查清单） | §8 |
+| **附录（历史恢复）** | **§A** |
 | 7 个其他 Spawn Prompt | `references/spawn-prompts.md` | | |
 | Learning History | `references/learning-history.md` | | |
 
@@ -859,7 +860,108 @@ Phase 3 收口：CLO 写 进化报告.md（项目复盘）
 
 ---
 
-*v5.3 实战升级：2026-05-02 | 从 learning-history 跨项目重复模式升级 6 条到 SKILL.md 正文（Phase Gate 实质检查 / 进度原子化绑定 / QC 拦截门 / spawn 并发上限 / 二级 spawn 降级 / CLO 重 spawn 机制）*
+## 附录 A：历史版本中被验证过的框架（从 v2.0-v4.2 恢复）
+
+> v5.0 精简时这些内容被移除或大幅压缩。它们在实战中被验证过，作为 references 的补充阅读。
+
+### A.1 组织就绪评估（v4.0 §1.4 — 三问之后、spawn 之前必检）
+
+| 维度 | 达标标准 | 不达标→降级 |
+|------|---------|-----------|
+| 基础设施 | web-access 可用、CDP 稳定 | SAS（无法联网=无法验证） |
+| 监控能力 | 状态板+heartbeat 在跑 | 降级 L2（人类当 PM） |
+| 验证闭环 | FactChecker+Critic 可用 | SAS（无验证=多人一起幻觉，错误放大17x） |
+| 记忆系统 | shared_memory 三层目录就位 | MAS 但无 Shared Memory |
+
+- 4项全达标 → MAS
+- 2项达标 → 降级 L2（人类当 PM）
+- 0-1项达标 → SAS
+
+### A.2 PM 8步干预阶梯（v4.2 §7.4 — 当前版本 §3.2 有简化版）
+
+按顺序升级，不能跳步（🔴 可直接到 7）；步骤 6+ 必须记 learning-log。
+
+| # | 干预 | 触发 | 详细操作 |
+|---|------|------|---------|
+| 1 | 轻量提醒 | idle>90s | SendMessage 催促："你在做什么？当前进度如何？" |
+| 2 | 方向纠正 | 搜索偏离 | 指定具体关键词和搜索方向 |
+| 3 | 范围收缩 | 试图做太多 | 明确划界："只做 X，不做 Y" |
+| 4 | 强制 checkpoint | 长时间无产出 | 令其写 handoff + 更新状态板 |
+| 5 | 讨论板介入 | 卡住但能沟通 | 引导具体问题："你的数据能支持还是反驳 AgentB 的发现？" |
+| 6 | 共享重启 | context 过载 | /clear → 只读 4 份文件重启 |
+| 7 | PM 接管 | 无响应/反复失败 | shutdown Agent，PM 直管该板块 |
+| 8 | 架构回退 MAS→SAS | 成本远超收益 | 停止剩余板块，直接收口 |
+
+### A.3 Context Engineering 5条规则（v4.2 — 基于 Anthropic Blog + Lost in the Middle）
+
+| # | 规则 | 操作 | 依据 |
+|---|------|------|------|
+| 1 | 关键信息前置 | 核心指令放在 prompt 前 10% | 中间位置性能下降 20%+ |
+| 2 | Just-in-time context | 信息量 >10K tokens 时只保留文件名+摘要 | 避免 context 膨胀 |
+| 3 | Compaction | 工具调用结果 >5K tokens 时总结后写入 shared_memory | 保留精华去除噪声 |
+| 4 | Query-aware 重复 | 核心任务指令在 prompt 开头和结尾各放一次 | key-value 检索 45% → ~100% |
+| 5 | 分段处理 | >50K tokens 时采用分批+聚合 | Lost in the Middle U型曲线 |
+
+### A.4 Token ROI 决策公式（v3.0 — 比"3-4x/15x"更有操作性）
+
+```
+Expected Gain = (MAS_score - SAS_score) / MAS_score
+ROI = Expected Gain / Token Cost
+
+ROI < 0.1  → 不用 MAS
+ROI 0.1-0.3 → MAS 但限制 3-5 Agent
+ROI > 0.3  → 全量 MAS
+```
+
+### A.5 MAS 成熟度模型 L1-L4（v4.1 production-reality.md）
+
+| 级别 | 模式 | Agent 数 | 人类角色 |
+|------|------|---------|---------|
+| L1 | Single+Assist | 1+1 | 人类全程决策 |
+| L2 | Coordinated | 2-3 | 人类当 PM |
+| L3 | Autonomous MAS | 4-6 | 人类只设目标 |
+| L4 | Adaptive Swarm | 动态 | 人类只设约束 |
+
+升级条件：L2→L3 需 2+ 成功 L2 项目
+降级条件：token 消耗 >预估 5x 或连续 2 项目失败 → 降回 L2
+
+### A.6 项目复盘模板（v2.0 self-evolution.md — 自迭代闭环的缺失环节）
+
+每次研究 Phase 3 收口时，CLO 除了写 learning-history Δ，还应完成 7 维复盘：
+
+```
+1. 架构选择是否正确？（SAS/MAS 实际 vs 预期 token 倍率）
+2. 哪些 Agent 产出超出预期？为什么？
+3. 哪些 Agent 产出不足？根因是什么？
+4. Phase Gate 哪些被跳过了？后果是什么？
+5. 跨板块一致性：数据矛盾是否都被发现了？
+6. Token 经济：总消耗 vs 预算，ROI 是否合理？
+7. Skill 改进：如果重做一遍，skill 的哪个环节应该改？
+```
+
+### A.7 最小权限矩阵（v4.2 backup §16.7 — 每个 Agent 能做什么）
+
+| 角色 | 可读 | 可写 | 不可操作 |
+|------|------|------|---------|
+| 主CC | 所有 | 00_研究规划/ | 不修改研究文件 |
+| PM | 所有 | 00_研究规划/、08_质量控制/ | 不修改其他板块文件 |
+| 领域专家 | 自己板块 + shared_memory | 自己板块/ + handoff/ + shared_memory/ | 不修改其他板块、不修改状态板 |
+| FactChecker | 所有报告 | 08_质量控制/ | 不修改原始报告 |
+| Critic | 所有报告 | 08_质量控制/ | 不修改原始报告 |
+| CLO | 所有 | learning-log.md、进化报告.md | 不修改任何研究文件、不 spawn |
+
+### A.8 Agent 自检信号识别（v2.0 agent-health.md — Agent 主动发现状态不佳）
+
+Agent 应在出现以下信号时主动 `/clear`：
+1. "我已经搜了但结果都差不多" → 可能搜索策略太窄，需换方向
+2. "不确定之前写了什么" → context 过载，需 /clear 后只读 4 份文件
+3. "结果和之前矛盾但记不清具体" → 上下文丢失，需读 handoff 重构
+4. "连续 3 个关键词搜不到新内容" → 触发 Pivot（诊断天花板，换策略重新开始）
+
+---
+
+*v5.5 附录恢复：2026-05-02 | 从 v2.0-v4.2 历史版本恢复 8 个被精简但有价值的框架*
+*v5.4 PM领域摸底：2026-05-02 | PM划分板块前必须先搜3-5个核心概念建立心智模型*：2026-05-02 | 从 learning-history 跨项目重复模式升级 6 条到 SKILL.md 正文（Phase Gate 实质检查 / 进度原子化绑定 / QC 拦截门 / spawn 并发上限 / 二级 spawn 降级 / CLO 重 spawn 机制）*
 *v5.2 实战补完：2026-05-02 | 从 learning-history 吸收 4 P0 + 5 P1（spawn 心跳 30s / 共享参数注入 / Phase 3 拆 2.5+3 / Gate 最小检查清单 / 数据口径统一 / 执行模式记录 / web-access 强制）*
 *v5.0 重构：1382→647 行（-53%），31→13 references（-58%）| 设计 Opus 4.7 | 备份 SKILL.v4.3.backup.md / SKILL.v4.2.backup.md*
 *综合自：中美 AI 竞争研究、泳池机器人出口策略 v1-v3、雅思备考 v4.0、nuwa 蒸馏经验、12 论文 + 29 来源（已归档至 _research-sources/）*
