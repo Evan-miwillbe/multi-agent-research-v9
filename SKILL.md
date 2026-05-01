@@ -53,6 +53,9 @@ Step 1: TaskCreate 创建 7 项固定任务（每项一条）：
         T4 Phase 1 并行研究 + Coverage Audit
         ← 这是给主 CC 自己的执行骨架。
 
+Step 1.5: 【v5.3 新增】用 web-access skill 搜索 2-3 个核心关键词
+         ← 确认工具可用 + 有公开信息。这是环境就绪检查，不是做研究。
+
 Step 2: 与用户确认研究目标 + 项目根目录绝对路径
         ← 没明确目标就问，不脑补。
 
@@ -78,8 +81,8 @@ Step 5: 【强制】Task 工具 spawn EvolutionRecorderAgent（CLO）
         - prompt: references/spawn-prompts.md §1 CLO 全文 + "项目根目录：<绝对路径>"
         ← 与 PM 同时启动，**直属主 CC**，不归 PM 管。
 
-Step 6: 跑 §0.6 团队齐没齐自检表
-        ← 5 项不全 → 不进入 Phase 0.5，回 Step 3 修。
+Step 6: 跑 §0.6 团队齐没齐自检表（6 项）
+        ← 6 项不全 → 不进入 Phase 0.5，回 Step 3 修。
 
 Step 7: 进入"主持人模式"
         - 监听 PM/CLO 推送 → 转达用户
@@ -111,6 +114,7 @@ Step 7: 进入"主持人模式"
 主 CC 在 §0 Step 6 跑完 5 项，全过才允许进入 Phase 0.5：
 
 - [ ] PMAgent task 状态 = running（用 TaskList 或 TaskGet 验证 task_id）
+- [ ] PMAgent 心跳正常（spawn 后 30s 内有首次活跃，见 §3.1 步骤 3.1.5）
 - [ ] EvolutionRecorder task 状态 = running
 - [ ] Read `<项目根>/00_研究规划/agent状态板.md`，前两行各有 PM/CLO 的 spawn 时间戳
 - [ ] Glob 命中 9 个基础文件（缺一不可）
@@ -193,7 +197,7 @@ Phase 0: 框架与启动
   操作：主 CC §0 Boot Sequence Step 1-5
   产出：00_研究规划/{9 文件} + 状态板首两行（PM/CLO 时间戳）
 
-【GATE-0→0.5】跑 §0.6 团队自检 5 项全 ✅，缺则回 Step 3
+【GATE-0→0.5】跑 §0.6 团队自检 6 项全 ✅，缺则回 Step 3
 
 Phase 0.5: 信息充分性预检
   目标：验证有足够公开信息
@@ -212,18 +216,44 @@ Phase 1: 并行研究 + 探索
 
 Phase 1.5: Coverage Audit
   操作：python ~/.claude/skills/multi-agent-research/scripts/coverage_audit.py <项目根>
-  GATE：覆盖率 ≥80%（或用户明确豁免并记录到 learning-log）
-  失败：spawn 补搜 Agent，回 Phase 1.5
+  产出：覆盖率报告
+  最小检查清单：
+    [ ] coverage_audit.py 覆盖率 ≥80%
+    [ ] 抽查 3 个关键数据点，来源 URL 可达
+    [ ] 各板块来源 A+B 级占比 ≥60%
+  失败：任一项不通过 → spawn 补搜 Agent，回 Phase 1.5
 
 Phase 2: 验证 + 批判
   操作：PM spawn FactChecker → Critic（顺序）
-  产出：08_质量控制/{fact-check-log.md, 批判报告.md}
+  产出：08_质量控制/{fact-check-log.md, 批判报告.md, P0问题清单.md}
+  最小检查清单：
+    [ ] fact-check-log.md 和 批判报告.md 存在
+    [ ] Critic 总分 ≥60
+    [ ] P0 问题清单已生成（列出所有 P0，条数不限）
+    [ ] 扫描 3 个以上同名指标（市场规模/营收/渗透率），记录差异
 
-【GATE-2→3】两份文件存在 + Critic 总分 ≥60 + P0 数=0
-  失败：返工对应板块；P0 不修不准 Phase 3
+【GATE-2→2.5】Critic 审查通过：上述 4 项全 ✅
+  失败：Critic 总分 <60 → 令 Critic 重审；P0 清单缺失 → 退回 Critic
 
-Phase 3: 综合 + 收口 + 自迭代
-  操作：PM spawn Synthesizer → DOCX 导出 → CLO 写 进化报告.md
+Phase 2.5: P0 强制修复 + 数据口径统一【v5.2 新增】
+  目标：修完所有 P0，统一跨报告数据口径，确保 Phase 3 只做纯整合
+  操作：
+    2.5.1 P0 逐条修复：PM 按 P0 清单逐条修复 → FactChecker 复核每条
+    2.5.2 数据口径统一（Critic 执行）：
+          - 扫描所有报告中的同名指标（市场规模、营收、渗透率等）
+          - 差异超过 20% → 选定权威来源（优先级 A+ > A > B）
+          - 在最终报告中统一引用，并附"差异口径说明"注释
+    2.5.3 术语一致性检查：确保各板块术语/数值/单位/币种一致
+  产出：08_质量控制/p0-fix-log.md（每条 P0: 原问题 → 修复内容 → 复核结果）
+       + 数据口径统一记录（写入术语表.md"共享参数表"段）
+  最小检查清单：
+    [ ] p0-fix-log.md 存在
+    [ ] Critic 确认 P0 数=0（未修复项写入最终报告"已知限制"章节）
+    [ ] 跨板块同名指标差异 <20% 或已标注差异口径说明
+  失败：有未修复的 P0 → 继续修复或明确写入"已知限制"
+
+Phase 3: 综合 + DOCX + 自迭代（纯整合，不含修复）
+  操作：PM spawn Synthesizer → 数据口径统一 → DOCX 导出 → CLO 写 进化报告.md
   产出：09_最终报告/{最终报告.md, .docx, 进化报告.md}
        + references/learning-history.md 追加 Δ
 
@@ -239,6 +269,7 @@ Phase 3: 综合 + 收口 + 自迭代
 | 0.5 | 信息预检 | **MinerU PDF 提取** + 三层信息标注（论文声称 vs 数据证明 vs 我推断） |
 | 1 | 并行研究 | Agent 直接读 MinerU md，结构化阅读顺序（abstract→回归表→稳健性→结论） |
 | 2 | FactChecker+Critic | + sources_registry 分级检查 + 三层信息分类合理性 |
+| 2.5 | P0修复+口径统一 | + GB/T 7714 引用一致性 + export_bibliography.py |
 | 3 | DOCX | + GB/T 7714 引用 + export_bibliography.py |
 
 **字数控制**（学术模式 Agent spawn prompt 强制加入）：
@@ -312,15 +343,24 @@ Phase 3: 综合 + 收口 + 自迭代
 2.1 过三问筛选（§1.1）：能拆吗→能验吗→能积累吗？任一"否"回退SAS
 2.2 GoA判断：板块强依赖→合并 | 只需快速确认→SAS/PM直接做 | 需要深度探索→独立Agent
 2.3 对每个板块：判断任务类型→选SAS/MAS→记录理由到研究框架.md
-汇报：✅ 架构选择完成 | SAS:[X] MAS:[Y]
+2.4 【v5.2 新增】写入 00_研究规划/执行模式记录.md：
+    - mode: SAS | MAS | 学术
+    - agent_count: N
+    - rationale: [三问答案 + 选择理由]
+    - fallback: [MAS 不稳时降级 SAS 的触发条件]
+    - timestamp: [时间]
+汇报：✅ 架构选择完成 | SAS:[X] MAS:[Y] | 执行模式已记录
 
 ---
 
 ## 【步骤3】spawn后的监控循环（强制执行，每个Agent必须）
 
-3.0 【v5.1 强制】spawn 前必备：填入 6 字段（不填即 spawn 失败）：
+3.0 【v5.1 强制】spawn 前必备：填入 7 字段（不填即 spawn 失败）：
    - 产出目录 / 研究范围（3-5 子主题）/ 搜索关键词（英文+中文）
    - 字数目标 / data/ 路径 / 来源标注格式（[S1] 编号）
+   - 共享参数：必须先 Read 00_研究规划/术语表.md 中的"共享参数表"
+     注入该课题领域相关的跨板块共用参数。没有确定值的参数标"待确认"，
+     绝不允许 Agent 自估
    - 详见 references/spawn-prompts.md §2 开头说明
    - 实战教训：抽象 prompt → Agent 不知边界 → idle 或瞎搜
 
@@ -328,12 +368,15 @@ Phase 3: 综合 + 收口 + 自迭代
    - 将该Agent记录到 agent状态板：Agent名、角色、板块、Spawn时间
    - 向用户推送：🟢 启动[Agent名]，研究方向：[X]
 
-3.1.5 【v4.3 强制】Spawn 验证微环（不可省）：
+3.1.5 【v5.2 强化】Spawn 验证微环 + 30s 心跳（不可省）：
    - Task 工具返回 task_id 后，立即 Read agent状态板.md
    - 检查该 Agent 行是否写入（Spawn 时间戳是否在最近 60s 内）
    - 未写入 → 主动 Write 补登（Agent 可能还没来得及自己写）
    - 用 TaskList 或 TaskGet(task_id) 确认状态 = running，未 running 则重 spawn
    - 推送给用户：🟢 启动[Agent名] task_id=[X] 状态=running 已记录状态板
+   - 【v5.2 新增】30s 心跳检查：等待 30 秒后，Read 该 Agent 产出目录或状态板
+     确认有首次活跃（写入文件或状态变化）。无心跳 → 重试 spawn（改 description 名），
+     最多 2 次。仍失败 → 记录 WARN 到 learning-log，PM 直管接管该板块
    - 通过本环 → 才允许进入 3.2 监控循环；未通过 → 不得 spawn 下一个 Agent
 
 3.2 循环执行（直到该Agent完成或被接管）：
@@ -606,7 +649,24 @@ Token 倍率：正常 3-4x，复杂任务 15x。
 | 模型类 | 大语言模型 / LLM（全文统一一种） | 二者混用 |
 | 公司名 | 全文用同一种（"OpenAI" or "OpenAI 公司"） | 同篇内切换 |
 
-PM 在 spawn 领域专家 prompt 时附 `术语表.md` 路径；Critic 检查项含"术语一致性"。
+**共享参数表【v5.2 新增】**（术语表.md 内独立段，Phase 0 必须填写，spawn 前必读）：
+PM 根据课题领域自选关键参数填入，不可留空。以下是不同领域的示例（不要照抄，按课题自定）：
+
+| 参数 | 值 | 来源 | 生效板块 |
+|------|---|------|---------|
+| _商品出口_: 关税率 / _SaaS_: 数据合规要求 / _医疗_: 审批周期 | _PM 填写_ | _PM 填写_ | _PM 填写_ |
+| _商品出口_: HS 编码 / _SaaS_: CAC 基准 / _医疗_: 临床阶段 | _PM 填写_ | _PM 填写_ | _PM 填写_ |
+| 汇率 / _其他领域_: 行业通用换算基准 | _PM 填写_ | _PM 填写_ | 跨板块 |
+
+**设计意图**：这不是"固定参数清单"，而是**"先统一跨板块计算基准，再 spawn Agent"**的流程要求。PM 应根据课题领域识别哪些参数会被多个 Agent 共用，先确定值和来源。
+
+**数值一致性【v5.2 新增】**：所有报告中的同名指标（市场规模、营收、渗透率）必须统一：
+- 币种：全文统一（如"全部 USD"或"全部 CNY"）
+- 单位：统一量级（如"百万"或"亿"）
+- 日期格式：统一（如"2025-Q4"）
+- 数据来源：统一基准（A+ > A > B），差异 >20% 附"差异口径说明"
+
+PM 在 spawn 领域专家 prompt 时附 `术语表.md` 路径；Critic 检查项含"术语一致性 + 数值一致性"。
 
 ---
 
@@ -697,6 +757,7 @@ Phase 3 收口：CLO 写 进化报告.md（项目复盘）
 □ web-access 可用                □ CDP localhost:9222 已启动
 □ AGENT_TEAMS 已启用             □ 项目 CLAUDE.md 已写明来源优先级
 □ learning-history.md 已读       □ TaskCreate 7 任务已建
+□ 执行模式已记录                 □ 共享参数表已填写
 ```
 
 ### 8.1.1 工具脚本（scripts/ 目录）
@@ -717,9 +778,11 @@ Phase 3 收口：CLO 写 进化报告.md（项目复盘）
 | 输出截断 | 超 token 上限 | 单文件 <2500 字 |
 | 会话截断状态丢失 | context 超限 | 读进度文件 + Glob 验证 |
 | 团队组不起来 | 主 CC 自当 PM | 回 §0.1 反模式表 |
+| spawn 30s 心跳失败 | Windows socket 不稳 / 子进程崩溃 | 重试 2 次，仍失败则 PM 直管 + 记 WARN |
 | learning-history 没写 | CLO 未跑 spawn-prompts §1 步骤 4 | GATE-3 强制检查 |
 | handoff 太长 | 没用 minimal/standard 分级 | 默认 standard <500 字 |
 | 同一话题反复讨论 | PM 没主持 | 走 §3.1 步骤 4.3 把控节奏 |
+| 跨板块数据矛盾 | 未设共享参数 / 未做口径统一 | Phase 0 填写术语表共享参数段 + Phase 2.5 做口径统一 |
 
 ### 8.3 收口检查
 
@@ -728,6 +791,7 @@ Phase 3 收口：CLO 写 进化报告.md（项目复盘）
 □ DOCX 无 Markdown 残留           □ learning-history 已追加 Δ
 □ 进化报告.md 已生成              □ 4 个 GATE-3 交付物齐全
 □ 来源 A+B 占比 ≥60%             □ Critic 总分 ≥60 + P0 数=0
+□ 跨板块同名指标差异 <20%        □ 共享参数表参数全板块一致
 ```
 
 ### 8.4 报告精简原则
@@ -737,6 +801,6 @@ Phase 3 收口：CLO 写 进化报告.md（项目复盘）
 
 ---
 
-*v5.1 实战补完：2026-04-29 | 在 v5.0 基础上加 P0+P1 共 6 项执行刚需（6字段spawn / /clear节奏 / [S1]标注 / 防注入 / 质量红线 / 术语统一）*
+*v5.2 实战补完：2026-05-02 | 从 learning-history 吸收 4 P0 + 5 P1（spawn 心跳 30s / 共享参数注入 / Phase 3 拆 2.5+3 / Gate 最小检查清单 / 数据口径统一 / 执行模式记录 / web-access 强制）*
 *v5.0 重构：1382→647 行（-53%），31→13 references（-58%）| 设计 Opus 4.7 | 备份 SKILL.v4.3.backup.md / SKILL.v4.2.backup.md*
 *综合自：中美 AI 竞争研究、泳池机器人出口策略 v1-v3、雅思备考 v4.0、nuwa 蒸馏经验、12 论文 + 29 来源（已归档至 _research-sources/）*

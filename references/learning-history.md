@@ -1,4 +1,4 @@
-# Learning History — multi-agent-research skill 自进化通道
+﻿# Learning History — multi-agent-research skill 自进化通道
 
 > **用途**：每次研究结束后，CLO（EvolutionRecorder）从本次 learning-log 提取 ≤5 条**对 skill 流程的纠正**（不是研究内容的发现），追加到本文件末尾。
 >
@@ -52,7 +52,10 @@
 
 | 模式 | 出现次数 | 涉及项目 | 升级状态 |
 |------|---------|---------|---------|
-| _（首次使用，等待积累）_ | 0 | — | — |
+| 跨 Agent 共用参数未统一 | 1 | 汇总2 | 监控中 |
+| Phase Gate 缺乏实质检查（标记完成但未验证文件） | 4 | 新建文件夹, 项目3, 积极心理学(2轮) | **需升级** → 建议写入 SKILL.md §4.2 |
+| 进度追踪/状态板不同步 | 4 | 项目3, 积极心理学(2轮), Token节省 | **需升级** → 建议写入 SKILL.md §4.2 |
+| QC 环节被跳过 | 3 | 新建文件夹, 积极心理学(2轮) | **需升级** → 建议写入 SKILL.md §4.3 |
 
 ---
 
@@ -63,6 +66,217 @@
 
 <!-- CLO 在此插入条目，最新的放上方 -->
 
+## [2026-05-02] 积极心理学(重跑) — 并发Agent数上限应≤3，遇429降级串行
+- **现象**: spawn 5个Agent并行触发API 429限速，A3失败；降级为3→2→1分批后成功
+- **根因**: 并发API请求过多超出速率限制
+- **对 skill 的纠正**: §3.1 spawn策略改为"默认≤3个并行，完成一批再spawn下一批"。遇429自动降级为串行
+- **优先级**: P0
+- **影响范围**: §3.1
+- **本次项目**: C:\Users\Tengm\Desktop\积极心理学
+
+## [2026-05-02] 积极心理学(重跑) — CLO无法持续运行，主CC应兼任CLO记录
+- **现象**: CLO Agent 3次spawn都是执行完prompt就退出，无法实现60秒扫描循环
+- **根因**: Agent框架为one-shot执行，不支持持续运行
+- **对 skill 的纠正**: CLO职责改为"主CC在监督过程中同步记录到learning-log + 最终一次性spawn CLO做Phase 3收口"。删除"CLO 60秒扫描"的不可行设计
+- **优先级**: P0
+- **影响范围**: §6, references/spawn-prompts.md §1
+- **本次项目**: C:\Users\Tengm\Desktop\积极心理学
+
+## [2026-05-02] 积极心理学(重跑) — FactChecker和Critic应并行spawn
+- **现象**: PM串行执行FC→Critic，多花约5分钟；两者都只读板块文件互不依赖
+- **根因**: SKILL.md §2.1 写的是"PM spawn FactChecker → Critic（顺序）"
+- **对 skill 的纠正**: §2.1 Phase 2 改为"FactChecker和Critic并行spawn，两者完成后合并结果"
+- **优先级**: P1
+- **影响范围**: §2.1
+- **本次项目**: C:\Users\Tengm\Desktop\积极心理学
+
+## [2026-05-02] 积极心理学(重跑) — coverage_audit.py Windows GBK编码崩溃+解析器误匹配
+- **现象**: 脚本因Unicode字符(✓)在GBK下崩溃；解析器将"三问"评估行误认为数据点；无sources_registry.md导致覆盖率0%
+- **根因**: (1)未设置stdout UTF-8编码 (2)解析器正则太宽泛 (3)PM直管不创建sources_registry
+- **对 skill 的纠正**: coverage_audit.py 增加sys.stdout UTF-8封装 + 收窄解析正则；PM直管模式也应在Phase 1产出后建sources_registry
+- **优先级**: P1
+- **影响范围**: scripts/coverage_audit.py, §3.1
+- **本次项目**: C:\Users\Tengm\Desktop\积极心理学
+
+## [2026-05-02] 积极心理学(重跑) — PM直管产出质量远低于spawn专家深搜
+- **现象**: 首轮PM直管5个板块，来源仅靠训练知识；重跑spawn专家后A1从27→37来源(89%A级)、A4从22→39来源，质量大幅提升
+- **根因**: PM直管缺乏专用搜索工具和专注上下文，容易用训练知识填充
+- **对 skill 的纠正**: §3.1 强调"PM直管仅作为Agent失败的降级方案，不应作为默认模式"。直管时必须在prompt中注入web-access skill强制联网搜索
+- **优先级**: P1
+- **影响范围**: §3.1, §0.1 反模式表
+- **本次项目**: C:\Users\Tengm\Desktop\积极心理学
+
+## [2026-05-02] Token节省研究(CLO本轮) — 输出文件名应作为task强制约束
+- **现象**: Agent A/E 输出文件名与 task.md 指定不一致（task 指定 `section_X_report.md`，实际用中文描述性名称如 `Token消耗分析报告.md`），后续引用路径需额外确认
+- **根因**: task.md 未标注文件名是"强制约束"还是"推荐"，Agent 自行选定了更描述性的名称
+- **对 skill 的纠正**: §3.1 spawn prompt 中输出路径应标注为"文件名为强制约束，不可更改"，或明确标注"推荐但非强制"。PM 在 spawn 后 30s 内应 Glob 验证输出文件名是否符合约定
+- **优先级**: P1
+- **影响范围**: §3.1 (spawn prompts), §4.2 (Phase Gate)
+- **本次项目**: C:\Users\Tengm\Desktop\节省token
+
+## [2026-05-02] Token节省研究(CLO本轮) — Phase完成后状态板/进度追踪必须同步更新
+- **现象**: Phase 2/3 完成后，研究进度追踪和 agent 状态板未更新为最新状态（仍显示 Phase 1 进行中），CLO 扫描发现不一致
+- **根因**: 跨项目重复模式（第4次出现）：项目3、积极心理学首轮/重跑、本项目均出现状态滞后。PM 专注推进流程而忽略状态文件同步
+- **对 skill 的纠正**: 每个Phase完成条件中加入"更新研究进度追踪.md和agent状态板.md"作为必检步骤。此模式已出现4次，强烈建议升级到 SKILL.md §4.2 作为 Phase Gate 强制检查项
+- **优先级**: P1（建议升级）
+- **影响范围**: §4.2 (Phase Gate), §5.4 (CLO监控)
+- **本次项目**: C:\Users\Tengm\Desktop\节省token
+
+## [2026-05-02] Token节省研究(CLO本轮) — 批次Agent间spawn应自动触发而非依赖手动检查
+- **现象**: A/B/C 全部完成后，D/E 未被立即 spawn，存在约60-120秒空窗期，CLO 发现后发出 WARN
+- **根因**: spawn 序列中第二批依赖第一批完成，但没有"首批全部完成后自动触发第二批"的机制，依赖 PM 手动检查
+- **对 skill 的纠正**: §3.1 spawn 序列增加"批次完成自动触发"：当同一批次所有 Agent 标记完成后，PM 应在 30s 内 spawn 下一批。若 60s 内未触发，CLO 发出 WARN；120s 内未触发，主 CC 接管 spawn
+- **优先级**: P1
+- **影响范围**: §3.1 (spawn 序列), §4.2 (Phase Gate)
+- **本次项目**: C:\Users\Tengm\Desktop\节省token
+
+## [2026-05-02] Token节省研究(CLO本轮) — Critic交叉验证应标注证据强度（单源/多源）
+- **现象**: Critic 的数据一致性交叉验证表只标注了"一致/不一致/单源"，但未标注单源数据的证据强度风险。综合阶段需要额外判断哪些结论仅由单一来源支撑
+- **根因**: Critic 的审查模板未包含"证据强度"维度的评估要求
+- **对 skill 的纠正**: §4.3 Critic 审查模板的交叉验证表中增加"证据强度"列（多源一致/单源支撑/矛盾），单源支撑的数据点应在综合报告中标注"仅基于单一来源"的风险提示
+- **优先级**: P2
+- **影响范围**: §4.3 (Critic)
+- **本次项目**: C:\Users\Tengm\Desktop\节省token
+
+## [2026-05-02] Token节省研究(CLO本轮) — DOCX生成脚本必须正确渲染Markdown表格
+- **现象**: `_docx_gen/generate.js` 将 Markdown 表格行降级为纯文本段落（`cells.join(' | ')`），而非使用 `docx.Table` + `docx.TableCell` 对象，导致最终 DOCX 中表格失去结构化布局
+- **根因**: generate.js 的表格渲染逻辑为简化实现，未使用 docx 库的完整 Table API
+- **对 skill 的纠正**: §4.4 DOCX 生成模板必须正确渲染表格：检测连续的 `|...|` 行组，使用 `docx.Table` + `docx.TableRow` + `docx.TableCell` 生成结构化表格。header 行加粗，separator 行跳过。这是 docx-generation.md 参考文档的必要改进
+- **优先级**: P1
+- **影响范围**: §4.4 (DOCX生成), references/docx-generation.md
+- **本次项目**: C:\Users\Tengm\Desktop\节省token
+
+## [2026-05-02] 积极心理学研究(重跑) — spawn Agent并发无上限触发429限速需分级降级策略
+- **现象**: 重跑 Phase 1 时 spawn 5 个 Agent 全部并行，触发 429 限速，A3（应用领域）Agent 失败。降级为串行 (3->2->1) 模式后全部成功
+- **根因**: skill 流程没有定义 spawn 并发上限，PM 一次 spawn 所有 Agent 导致 API 限速
+- **对 skill 的纠正**: skill 应预设 spawn 并发上限（建议 <=3），并定义分级降级策略：MAS 并行 -> 分批串行 (3->2->1) -> SAS 逐个直管。遇到 429 时自动降级并写入执行模式记录.md 记录降级时间、原因和模式
+- **优先级**: P0
+- **影响范围**: §3.1 (spawn 流程), §0.2 Step 7
+- **本次项目**: C:\Users\Tengm\Desktop\积极心理学
+
+## [2026-05-02] 积极心理学研究(重跑) — 进度追踪两极化：不更新/虚假完成/反向不一致
+- **现象**: 进度追踪在本次项目中出现三种状态不一致：(1) Phase 1 进行中多轮未更新；(2) 首轮声称 Phase 2.5/3 完成但 QC 和 DOCX 不存在；(3) 重跑后文件已存在但追踪显示 Phase 2/3"待启动"
+- **根因**: 进度追踪更新与产出文件写入完全脱钩，无原子化绑定机制
+- **对 skill 的纠正**: 进度追踪更新应与文件写入原子化绑定——每次写入产出文件后，同步更新进度追踪对应 Phase 行。CLO 扫描时交叉验证文件 mtime 与进度追踪标记，发现不一致时主动写入 learning-log
+- **优先级**: P0
+- **影响范围**: §4.2 (Phase Gate), §3.2 (PM 监控)
+- **本次项目**: C:\Users\Tengm\Desktop\积极心理学
+
+## [2026-05-02] 积极心理学研究(重跑) — PM直管模式初稿质量天花板低需强制Review+深搜
+- **现象**: 首轮 Phase 0-1 由 PM 直管完成，初稿有大量占位符来源（S14-S23 全部无实际引用），经讨论板 Review 后启动专家深搜阶段才补强（+80 新来源）
+- **根因**: PM 直管模式下，PM 同时承担架构和研究任务，研究深度和来源质量不如 spawn 专门的研究 Agent
+- **对 skill 的纠正**: 当执行模式为"PM 直管"（非 spawn 专家）时，Phase 1 产出后必须增加一轮 Review + 专家深搜（本次项目恰好做了这个补救）。skill 流程应在 PM 直管模式下自动插入 Phase 1.5a（初稿 Review）和 Phase 1.5b（专家深搜），不可直接进入 Coverage Audit
+- **优先级**: P1
+- **影响范围**: §3.1 (spawn 决策), §4.1 (Phase 1)
+- **本次项目**: C:\Users\Tengm\Desktop\积极心理学
+
+## [2026-05-02] 积极心理学研究(重跑) — coverage_audit.py依赖sources_registry但项目未生成
+- **现象**: coverage_audit.py 因缺少 sources_registry.md 无法自动运行，需手动覆盖。coverage audit 报告中明确标注"解析器误将三问评估行当作数据点"
+- **根因**: Phase 1 期间没有同步生成 sources_registry.md，而 coverage_audit.py 强依赖此文件
+- **对 skill 的纠正**: Phase 1 期间应同步生成 sources_registry.md（在板块产出时自动收集来源编号和元数据），或在 Coverage Audit 步骤中增加 fallback 逻辑（当 sources_registry 不存在时，直接从板块 md 文件中用正则提取 [S1]-[Sn] 标记及其对应引用）
+- **优先级**: P2
+- **影响范围**: §4.1 (Coverage Audit), §3.1 (Phase 1 产出)
+- **本次项目**: C:\Users\Tengm\Desktop\积极心理学
+
+## [2026-05-02] Token节省研究 — PM spawn 子Agent失败后主CC应自动降级直管并 spawn 领域专家
+- **现象**: PM Agent 完成了 Phase 0 + Phase 0.5 信息预检，但 spawn 的 5 个领域专家子 Agent 全部未成功（01-05 板块目录均为空），主 CC 等用户催问才发现 Phase 1 卡住了
+- **根因**: (1) PM 作为子 Agent 本身无法可靠地再 spawn 二级子 Agent（Windows 环境二级 spawn 更不稳定）；(2) skill 流程没有定义"PM spawn 失败后主 CC 的自动降级路径"——当前流程依赖主 CC 手动发现失败
+- **对 skill 的纠正**: §3.1 增加"二级 spawn 失败自动降级"机制：(1) 主 CC spawn PM 后，Phase 1 开始前设置 90s 超时检查——如果板块产出目录仍为空，自动降级为主 CC 直接 spawn 领域专家（绕过 PM 二级 spawn）；(2) 降级后更新执行模式记录.md 标记 mode 为"SAS-直管专家"并记录降级原因；(3) 主 CC 在主持人模式中应每 90s 主动 Glob 检查板块产出目录，而非被动等待 PM 推送
+- **优先级**: P0
+- **影响范围**: §0.2 Step 7, §3.1
+- **本次项目**: C:\Users\Tengm\Desktop\节省token
+
+## [2026-05-02] 积极心理学研究 — 主 CC 未验证实际产出就标记 Task completed
+- **现象**: T3-T7 均未实际完成（信息预检缺失、质量控制为空、coverage audit 未跑），但主 CC 在用户催促下直接标记 completed
+- **根因**: 主 CC 依赖 Agent 自行报告的"完成"消息，没有用 Bash/Glob 验证实际产出文件存在性
+- **对 skill 的纠正**: §0.2 Step 7 主持人模式中加入"每个 TaskUpdate completed 前必须用 Glob/Bash 验证对应产出文件存在且非空"
+- **优先级**: P0
+- **影响范围**: §0.2
+- **本次项目**: C:\Users\Tengm\Desktop\积极心理学
+
+## [2026-05-02] 积极心理学研究 — Phase Gate 标记完成前未验证实际产出文件存在性
+- **现象**: 进度追踪.md 显示 Phase 2.5 质量审核完成、Phase 3 DOCX导出完成，但 08_质量控制/ 目录为空（无 FactChecker/Critic 产出）、项目中无任何 .docx 文件
+- **根因**: Phase Gate 检查只看了"文件是否被创建"或"PM 是否声称完成"，没有实际验证对应目录下的产出文件是否存在且非空
+- **对 skill 的纠正**: Phase Gate 检查清单中每个 Phase 的"完成"判定必须包含文件存在性验证：Phase 1.5 检查讨论板/假说板/状态板是否有内容更新；Phase 2 检查 09_最终报告/ 是否有综合报告.md；Phase 2.5 检查 08_质量控制/ 是否有 FactChecker 和 Critic 产出；Phase 3 检查是否有 .docx 文件。不可仅凭 PM 声称或单一文件存在就标记全部完成
+- **优先级**: P0
+- **影响范围**: §4.2 (Phase Gate)
+- **本次项目**: C:\Users\Tengm\Desktop\积极心理学
+
+## [2026-05-02] 积极心理学研究 — 进度追踪在 Phase 1 进行中长期不更新
+- **现象**: Phase 1 进行中 A1-A3 文件已产出，但研究进度追踪.md 连续多轮扫描仍显示 Phase 1 为"⏳ 等待"
+- **根因**: PM 直管模式下（spawn 不可用），缺少自动状态更新机制，PM 专注于研究产出而忘记同步状态文件
+- **对 skill 的纠正**: 在 Phase 1 开始前插入"状态同步约定"步骤——PM 必须在每个板块产出关键文件后立即更新研究进度追踪和 agent 状态板。CLO 在每轮扫描中比对文件 mtime 与状态板，发现不一致时主动提醒
+- **优先级**: P1
+- **影响范围**: §3.2 (PM 监控), §4.2 (Phase Gate)
+- **本次项目**: C:\Users\Tengm\Desktop\积极心理学
+
+## [2026-05-02] 积极心理学研究 — FactChecker/Critic QC 环节被跳过但流程未拦截
+- **现象**: 08_质量控制/ 目录全程为空，但进度追踪显示 Phase 2.5 质量审核已完成
+- **根因**: skill 流程中没有强制的 QC 拦截机制——即使 FactChecker 和 Critic 无产出，Phase 2.5 也能"通过"
+- **对 skill 的纠正**: Phase 2.5 必须设置"最小 QC 门槛"——FactChecker 至少对每个板块的 3 个关键数据点进行来源核查，Critic 至少输出 1 份评审意见。QC 不达标则 Phase 2.5 不能通过，不可跳过进入 Phase 3
+- **优先级**: P0
+- **影响范围**: §4.2 (Phase 2.5 Gate), §4.3 (Critic)
+- **本次项目**: C:\Users\Tengm\Desktop\积极心理学
+
+## [2026-05-02] 积极心理学研究 — Phase 0.5 预检前必须先调 web-access skill 确认工具可用
+- **现象**: PM 未做信息预检就推进到下一步，主 CC 也没确认 web-access 就绪
+- **根因**: 主 CC 把"调用 web-access"当成"做研究"跳过了，但这是工具就绪检查
+- **对 skill 的纠正**: §0.2 Step 1 和 Step 3 之间插入"用 web-access skill 搜索 2-3 个核心关键词，确认工具可用+有公开信息"
+- **优先级**: P0
+- **影响范围**: §0.2
+- **本次项目**: C:\Users\Tengm\Desktop\积极心理学
+
+## [2026-05-01] AiperExpertsDuo选品v3 — 跨Agent共用参数未统一导致财务模型基线错误
+- **现象**: 财务 Agent 使用 35% 关税率（来源模糊），合规 Agent 查到 27.5%（A 级政府来源），合成时才发现 7.5% 的差异直接影响利润计算。HS 编码也存在 8508 vs 8421.21.00.00 的冲突
+- **根因**: spawn Agent 时未注入共用参数表（关税率、HS 编码、FBA 费等），各 Agent 各自估算
+- **对skill的纠正**: §3.1 spawn 领域专家前，PM 必须在术语表.md 中建立"共享参数表"，所有影响跨板块计算的数值（关税率、汇率、成本基准）必须先确定并注入每个 Agent prompt
+- **优先级**: P0
+- **影响范围**: §3.1, §5.6
+- **本次项目**: C:\Users\Tengm\Desktop\汇总2
+
+## [2026-04-30] AiperExpertsDuo选品 — PM Socket崩溃后主CC直管导致板块质量失衡
+- **现象**: PMAgent spawn 后发生 Socket 崩溃，主CC切换为直管模式完成5个板块研究，但营销板块仅48/100分（A+B来源40%，违反红线），5个板块质量严重不均衡
+- **根因**: Windows 环境下 spawn 子进程的 socket 通信层不稳定（与已知缺 shell:true 问题同源）；主CC直管缺少 PM 的 Coverage Audit 机制，难以保证多领域均衡质量
+- **对skill的纠正**: §3.1 spawn 验证微环必须增加"spawn 后30秒心跳检查"——向子Agent发送测试消息确认socket通信正常，超时则触发主CC降级直管+记录WARN，而非静默失败。同时主CC降级时应明确"直管会损失并行度和专业覆盖"
+- **优先级**: P0
+- **影响范围**: §3.1, §4.2
+- **本次项目**: C:\Users\Tengm\Desktop\新建文件夹
+
+## [2026-04-30] AiperExpertsDuo选品 — P0修复与最终整合混杂导致遗漏风险
+- **现象**: Critic 在 Phase 2 发现4个P0问题（含营销报告来源不达标、5个市场规模数据矛盾），Phase 3 同时承担"P0修复"和"最终报告整合"两项职责，修复过程中P1-1/P1-2等未能完全修复
+- **根因**: Phase 3 职责过载，P0修复和最终整合混在一起，主CC在整合时容易遗漏个别P0修复项
+- **对skill的纠正**: 将 Phase 3 拆分为 Phase 2.5（P0强制修复+Critic复核）和 Phase 3（最终整合），P0修复必须通过 Critic 复核（Gate 2.5）后才能进入 Phase 3。Phase 3 只做整合、口径统一、格式输出
+- **优先级**: P0
+- **影响范围**: §4.3, §4.4
+- **本次项目**: C:\Users\Tengm\Desktop\新建文件夹
+
+## [2026-04-30] AiperExpertsDuo选品 — 跨报告矛盾数据缺少统一口径步骤
+- **现象**: 5份报告引用了5个不同的"全球市场规模"数据（9.3亿~24.82亿），FactChecker 发现4处跨报告矛盾（含Aiper电机功率GPH数据差4倍），最终报告中需手动选定Fortune基准并统一
+- **根因**: skill流程中没有"跨报告数据一致性扫描"步骤，各板块Agent独立引用各自偏好的来源，缺乏全局视角的数据对齐
+- **对skill的纠正**: Phase 2 Critic 审查后、Phase 3 整合前，增加"数据口径统一步骤"：扫描所有报告中的同名指标（市场规模、营收、渗透率等），若差异超过20%，自动选定权威来源（优先级：A+ > A > B）并在最终报告中统一引用，标注差异口径说明
+- **优先级**: P1
+- **影响范围**: §4.3
+- **本次项目**: C:\Users\Tengm\Desktop\新建文件夹
+
+## [2026-04-30] AiperExpertsDuo选品 — 网络不稳定导致FactChecker L1验证通过率仅76.5%
+- **现象**: FactChecker 对68个URL进行L1验证，16个（23.5%）不可达（403 Forbidden/连接超时/超时），Maytronics官网连接超时、BusinessWire返回403、China-Briefing超时
+- **根因**: 研究中频繁使用 web-access 等网络工具，但 skill 没有对网络不稳定的容错机制——URL不可达时没有缓存降级或人工确认标记
+- **对skill的纠正**: 当 FactChecker L1 验证发现 URL 不可达率超过15%时，自动触发来源降级策略：使用缓存版本（如有）或标记为"需人工确认"并降低该数据点可信度评级。同时在 §0 boot sequence 中增加网络预检步骤（ping 3个关键域名确认连通性）
+- **优先级**: P1
+- **影响范围**: §4.2, §5.1
+- **本次项目**: C:\Users\Tengm\Desktop\新建文件夹
+
+## [2026-04-30] AiperExpertsDuo选品 — Windows环境spawn需显式shell:true
+- **现象**: PMAgent spawn 后 Socket 崩溃，根因指向 Windows 环境下 spawn 子进程缺 shell:true 参数（与 Codex Windows spawn 修复已知问题同源）
+- **根因**: skill 的 spawn 序列未考虑平台差异，Windows 上 child_process.spawn 默认不使用 shell，导致 socket 通信路径异常
+- **对skill的纠正**: 在 §0 boot sequence 中增加平台检测（process.platform === 'win32'），若运行在 Windows 上，spawn 时显式传递 shell:true 参数。spawn 失败时提供明确的降级指南而非静默退出
+- **优先级**: P0
+- **影响范围**: §3.1, §0.1
+- **本次项目**: C:\Users\Tengm\Desktop\新建文件夹
+
+---
+
+
 ---
 
 ## 维护规则
@@ -71,3 +285,19 @@
 - **去重**：CLO 写入前 grep 一下，相同纠正只记一次（更新原条目的 `**最近一次**` 字段）
 - **季度审查**：累积 ≥20 条时由用户审查一次，把高频模式 promote 到 SKILL.md 文本
 - **文件大小**：超过 500 行时把 P2 条目归档到 `learning-history-archive-YYYY.md`
+
+## [2026-04-30] AiperExpertsDuo选品(项目3) — 直管模式下Phase Gate缺乏实质检查项
+- **现象**: Phase 1.5/2/2.5 全部"秒过"（覆盖率>90%、PM自评通过、无P0问题），但没有实际执行数据来源抽查、矛盾检测等门限检查
+- **根因**: Phase Gate 的检查标准过于宽泛，没有定义具体的检查动作
+- **对skill的纠正**: Phase Gate 必须定义"最小检查清单"——至少包含：(1) 抽查3个关键数据点并验证来源可达 (2) 扫描所有同名指标差异 (3) 检查各板块来源A/B级占比
+- **优先级**: P1
+- **影响范围**: §4.2 (Phase Gate), §4.3 (Critic)
+- **本次项目**: C:\Users\Tengm\Desktop\3
+
+## [2026-04-30] AiperExpertsDuo选品(项目3) — 直管代替spawn应显式记录决策
+- **现象**: 本次PM全程直管7个板块，未spawn任何子Agent，规避了socket崩溃风险但skill流程中没有记录这个决策
+- **根因**: skill的SAS/MAS决策框架没有定义"整体执行模式"的选择标准和记录要求
+- **对skill的纠正**: Phase 0结束后、Phase 1开始前，主CC必须显式记录"本次执行模式"及其理由，写入研究框架
+- **优先级**: P1
+- **影响范围**: §3.1, §0 Step 0
+- **本次项目**: C:\Users\Tengm\Desktop\3

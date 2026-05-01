@@ -12,10 +12,13 @@ Output:
     <project_root>/00_研究规划/coverage_audit_report.md
 """
 
+import io
 import os
 import re
 import sys
 from datetime import datetime
+
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 
 
 def parse_key_data_list(project_root):
@@ -137,7 +140,7 @@ def generate_report(results, project_root):
 
     for r in results:
         if r["covered"]:
-            report_lines.append(f"- [x] {r['item']}")
+            report_lines.append(f"- [COVERED] {r['item']}")
 
     report_lines.append(f"\n## 未覆盖数据点 ({uncovered})\n")
     for r in results:
