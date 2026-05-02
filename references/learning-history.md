@@ -66,6 +66,42 @@
 
 <!-- CLO 在此插入条目，最新的放上方 -->
 
+## [2026-05-02] v6.0 重构 — 消除二级 spawn，主 CC 直接 spawn 所有 agent
+- **现象**: PM 二级 spawn 在 Windows 上多次失败（4 个项目验证），CLO one-shot 执行后退出无法持续运行
+- **根因**: Agent 框架为 one-shot 执行，不支持二级 spawn 和持续运行
+- **对 skill 的纠正**: v6.0 架构变更——主 CC 直接 spawn Expert/QR/Synthesizer（扁平星型），CLO 持续日志吸收入主 CC 监控循环，Phase 末审计替代 CLO 独立 agent
+- **优先级**: P0（架构级变更，已实施）
+- **影响范围**: 全局（SKILL.md 重写 + roles/ + protocols/ 新建）
+- **本次项目**: skill 自身重构
+
+## [2026-05-02] v6.0 重构 — SKILL.md 全量加载浪费 → 按需加载 role 文件
+- **现象**: 每个 agent 上下文加载 893 行 SKILL.md，其中 PM spawn prompt（~400 词）、15 条原则、8 步升级阶梯等对非 PM agent 无用
+- **根因**: 单文件架构导致所有 agent 承担相同 token 开销
+- **对 skill 的纠正**: 拆分为 roles/*.md（每 agent 只读自己的 ~120-200 行）+ protocols/（主 CC 按需 Read），运行时总 token 降低 ~81%
+- **优先级**: P0（已实施）
+- **影响范围**: SKILL.md, roles/, protocols/
+
+## [2026-05-02] v6.0 重构 — FactChecker + Critic 合并为 QualityReviewer
+- **现象**: FC 和 Critic 有 >50% prompt 重叠，串行执行多花约 5 分钟
+- **根因**: 两个角色本质上是同一审查流程的两个阶段
+- **对 skill 的纠正**: 合并为 QualityReviewer（三阶段：事实核验→批判审查→P0修复），保留三方辩论作为可选深度模式。这是最关键角色——信息的把关者
+- **优先级**: P1（已实施）
+- **影响范围**: roles/quality-reviewer.md
+
+## [2026-05-02] v6.0 重构 — 7 Phase → 4 Phase 减少 Gate 跳过风险
+- **现象**: Phase Gate 被跳过 4 次（learning-history 记录），相邻 Phase 边界模糊
+- **根因**: Phase 过多导致 Gate 检查被视为累赘而跳过
+- **对 skill 的纠正**: 合并为 4 Phase（启动+侦察/并行研究/质量审查/综合交付），每个 Gate 有可执行清单（Glob/Read 验证）
+- **优先级**: P1（已实施）
+- **影响范围**: protocols/phases.md
+
+## [2026-05-02] v6.0 重构 — Explorer 探索功能内嵌入领域专家执行流程
+- **现象**: Explorer 作为独立 agent 功能与领域专家重叠，占用并发槽位
+- **根因**: 探索本质上是专家研究的延伸阶段（深挖后识别缺口并补搜）
+- **对 skill 的纠正**: 双层设计——Phase 0 主 CC 全景侦察定方向 + 专家内置"探索阶段"（第 3 阶段）在深挖后识别和填补信息缺口
+- **优先级**: P1（已实施）
+- **影响范围**: roles/domain-expert.md
+
 ## [2026-05-02] 积极心理学(重跑) — 并发Agent数上限应≤3，遇429降级串行
 - **现象**: spawn 5个Agent并行触发API 429限速，A3失败；降级为3→2→1分批后成功
 - **根因**: 并发API请求过多超出速率限制
