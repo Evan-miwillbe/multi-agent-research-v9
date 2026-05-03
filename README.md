@@ -2,7 +2,7 @@
 
 多 Agent 深度研究框架 — 一个基于 Claude Code 的虚拟研究团队，自动完成从课题拆解、并行调研、交叉验证到报告交付的完整研究流程。
 
-**v6.0** | 扁平星型架构 | 4 角色 · 4 阶段 | ~1091 行运行时 | 按需加载
+**v6.3** | 扁平星型架构 | 4 角色 · 4 阶段 | SKILL.md 自包含 | 按需加载
 
 > 输入一个题目，还你一份有数据支撑、有来源可查、经过交叉验证的研究报告。
 
@@ -25,9 +25,9 @@ v6.0 是一次架构级重构，核心动机来自 4 个实际研究项目（泳
 
 | 维度 | v5.5 | v6.0 | 变化 |
 |------|------|------|------|
-| SKILL.md | 893 行 | 221 行 | **-75%** |
-| 单个专家 agent 上下文 | 893 + ~400 行 | ~120-200 行 | **-80%** |
-| 运行时全部文件 | ~5585 行 / 18 文件 | ~1091 行 / 10 文件 | **-80%** |
+| SKILL.md | 893 行 | 213 行（v6.3 自包含） | **-76%** |
+| 单个专家 agent 上下文 | 893 + ~400 行 | ~152 行 | **-88%** |
+| 运行时全部文件 | ~5585 行 / 18 文件 | ~720 行 / 6 文件 | **-87%** |
 | Agent 角色类型 | 9 种 | 4 类型 | **-56%** |
 | Phase 阶段 | 7 个 | 4 个 | **-43%** |
 | 运行时 reference 文件 | 20 个 | 2 个 | **-90%** |
@@ -64,7 +64,7 @@ v6.0 扁平星型模型（一级 spawn，可靠）:
 
 | 角色 | 文件 | 核心职责 |
 |------|------|---------|
-| **主 CC** | SKILL.md（221 行） | 调度者 + CLO 日志 + Phase Gate 验证 |
+| **主 CC** | SKILL.md（213 行，自包含） | 调度者 + CLO 日志 + Phase Gate 验证 |
 | **领域专家** ×N | roles/domain-expert.md | 5 阶段执行：搜索→深挖→探索→写作→收尾 |
 | **QualityReviewer** | roles/quality-reviewer.md | 3 阶段：事实核验→批判审查→P0 修复（最关键角色） |
 | **Synthesizer** | roles/synthesizer.md | 7 章节结构化报告 + DOCX 导出 |
@@ -111,15 +111,11 @@ Phase 3: 综合交付
 
 ```
 multi-agent-research/
-├── SKILL.md                           主 CC 调度器（221 行）
-├── roles/                             Agent 角色模板（spawn 时按需加载）
-│   ├── domain-expert.md               领域专家（120 行）
-│   ├── quality-reviewer.md            QualityReviewer（186 行）
-│   └── synthesizer.md                 综合报告撰写者（123 行）
-├── protocols/                         流程协议（主 CC 按需 Read）
-│   ├── phases.md                      4 阶段详细流程 + Gate 检查清单（200 行）
-│   ├── communication.md               星型通信拓扑 + Handoff 格式（128 行）
-│   └── quality-standards.md           来源分级 + 评估梯级 + 红线（113 行）
+├── SKILL.md                           主 CC 调度器（213 行，自包含，无需读其他协议文件）
+├── roles/                             Agent 角色模板（spawn 时按需加载，各自自包含）
+│   ├── domain-expert.md               领域专家（152 行）
+│   ├── quality-reviewer.md            QualityReviewer（210 行）
+│   └── synthesizer.md                 综合报告撰写者（145 行）
 ├── references/                        运行时引用（仅 2 个文件）
 │   ├── learning-history.md            自迭代通道（累积 Delta）
 │   └── academic-mode.md               学术模式（条件加载）
@@ -128,12 +124,7 @@ multi-agent-research/
 ├── docs/                              设计理论归档（运行时不加载）
 │   ├── SKILL-v5.5-backup.md           v5.5 完整备份
 │   ├── changelog.md                   版本演化日志
-│   ├── architecture-deep.md           四支柱架构完整版
-│   ├── managed-cognition.md           Managed Cognition 理论
-│   ├── structured-dissent.md          三方辩论协议
-│   ├── production-reality.md          7 种实战失效模式
-│   ├── reliability-math.md            可靠性数学
-│   └── ...                            其他设计理论文档
+│   └── ...                            架构理论、可靠性数学等历史文档
 └── README.md
 ```
 
@@ -235,7 +226,9 @@ git clone https://github.com/Evan-miwillbe/multi-agent-research.git ~/.claude/sk
 | **v5.2** | 2026-05 | ~750 | 14 | 8 | 7 | P0 强制修复(Phase 2.5) + 共享参数表 + 数据口径统一 |
 | **v5.3** | 2026-05 | ~820 | 14 | 8 | 7 | 并发 ≤5 + 二级 spawn 降级 + Phase Gate 铁律 + QC 拦截门 |
 | **v5.4** | 2026-05 | ~893 | 18 | 9 | 7 | PM 领域摸底前置 + 历史 reference 恢复(8 文件) |
-| **v6.0** | 2026-05 | **221** | **10** | **4** | **4** | **架构重构**: 扁平星型 + 按需加载 + 角色合并 + Phase 合并 (-80%) |
+| **v6.0** | 2026-05 | 221 | 10 | 4 | 4 | **架构重构**: 扁平星型 + 按需加载 + 角色合并 + Phase 合并 (-80%) |
+| **v6.2** | 2026-05 | 304 | 10 | 4 | 4 | edict 借鉴: 进度事件 + Pre-flight + Outbox + 三级恢复 + 上游隔离 |
+| **v6.3** | 2026-05 | **213** | **6** | **4** | **4** | **精简合并**: 消除 protocols/ 冗余，SKILL.md 自包含，-87% 运行时文件 |
 
 ### 演化趋势图
 
@@ -246,11 +239,11 @@ git clone https://github.com/Evan-miwillbe/multi-agent-research.git ~/.claude/sk
 1000 ┤ ╭╯   │              │ │
  800 ┤ │    │    ╭─────────╯ │
  600 ┤ │    ╰───╯            │
- 400 ┤╭╯                     │
- 200 ┤╯  v1                  ╰── v6.0 ← 你在这里
+ 400 ┤╭╯                     │  v6.2
+ 200 ┤╯  v1                  ╰──╭─╰── v6.3 ← 你在这里
    0 ┤
-     v1  v2  v3  v4  v4.3  v5  v5.4  v6
-         理论膨胀→    紧急修复→  再膨胀→  扁平化重构
+     v1  v2  v3  v4  v4.3  v5  v5.4  v6  v6.3
+         理论膨胀→    紧急修复→  再膨胀→  重构→  精简合并
 ```
 
 ### 关键转折点
