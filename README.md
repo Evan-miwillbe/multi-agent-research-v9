@@ -6,6 +6,12 @@
 
 > v8.0系列：基于42次commit历史回溯 + 12篇学术论文证据，逐轮通过实战验证重新整合被精简丢失的高价值内容。每轮新增≤15行，全部通过完整/multi-agent-research实战测试。
 
+### v8.0-alpha.4 变更 (Round 15)
+- **新增：Expert Heartbeat协议** (S2 停滞恢复之前)：Reflect(每方向完成后记录发现/未发现/下一步) + Pivot(连续2方向无新发现→换策略)
+- 证据：CORAL Heartbeat(Reflect每步/Redirect连续5平) 简化为Phase 1适用
+- 实战验证：2/3 Expert明确记录Reflect事件(3条/每Agent)，格式清晰可读
+- 发现：Heartbeat需写入spawn prompt模板(仅SKILL.md不够)；无误触发Pivot验证正确
+
 ### v8.0-alpha.3 变更 (Round 14)
 - **新增：Token经济学成本决策框架** (S0 架构决策之后)：净收益公式+三档决策表+p^5硬限
 - 证据：DPI定理(Stanford) + 刘奕好净收益公式 + 节省token报告"1-3最优ROI"

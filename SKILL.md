@@ -240,6 +240,15 @@ spawn 成功 → RUNNING；完成 → DONE；失败 → FAILED
 
 QR/Synthesizer 冷启动：首次事件截止放宽到 **120s**
 
+### Expert Heartbeat 协议
+
+Expert 执行中遵循两种自我调节信号：
+
+- **Reflect**（每完成1个搜索方向）：在 `_progress.md` 追加"发现X / 未发现Y / 下一步Z"
+- **Pivot**（连续2个方向无新发现）：换关键词 + 换语言 + 换数据源类型，在 `_progress.md` 记录 pivot 原因
+
+主 CC 监控时读 `_progress.md` 末3行判断：有 Reflect → 正常；有 Pivot → 关注；无任何新行 → 进入停滞恢复。
+
 ### 硬限制
 
 - 并发上限 3 个 agent（超过分批）
