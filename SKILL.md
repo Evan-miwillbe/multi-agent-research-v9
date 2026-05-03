@@ -148,10 +148,10 @@ Step 6: 进入 Phase 1
 
 ### Phase 3: 综合交付
 
-**Spawn Synthesizer**（遵循 S2 Spawn 协议）：
-- Read `roles/synthesizer.md` → 填入路径 + 字数 → spawn
-- 冷启动截止 **120s**
-- v7.4+：Synthesizer 只读 handoff + 横向穿透 + QC 文件（不默认读全部板块报告），按需深读
+**执行方式选择**（v7.5+）：
+- **主 CC 直接执行**（默认，推荐）：Phase 2 结束时主 CC context 中已有 handoff + 横向穿透 + QC，无需重复读取，直接按 `roles/synthesizer.md` 的报告结构和写作规则撰写最终报告
+- **Spawn Synthesizer**（备选，当主 CC context 接近上限时使用）：Read `roles/synthesizer.md` → 填入路径 + 字数 → spawn，冷启动截止 120s
+- v7.4+：只读 handoff + 横向穿透 + QC 文件（不默认读全部板块报告），按需深读
 
 **验证最终报告**（Synthesizer 完成后）：
 - `09_最终报告/最终报告.md` >2000 字
@@ -311,6 +311,7 @@ QR/Synthesizer 冷启动：首次事件截止放宽到 **120s**
 
 ---
 
+*v7.5 主CC直接综合+QR数据附录：Phase 3默认主CC执行（省spawn时间）+横向穿透含关键数据汇总表*
 *v7.4 Synthesizer轻量化：只读handoff+横向穿透+QC（不默认读全部板块报告），按需深读*
 *v6.4 知识整合：新增 foundations/ 知识底座层，整合 12 篇论文 + 8 个源头 + 6 个项目经验*
 *v6.3 精简合并：消除 phases.md/communication.md/quality-standards.md 冗余，SKILL.md 自包含*
