@@ -248,15 +248,18 @@ spawn 成功 → RUNNING；完成 → DONE；失败 → FAILED
 - 不存在 → 进入停滞恢复
 - pending_spawns.md 同步更新状态
 
-### 停滞恢复（三级梯度）
+### 停滞恢复（五级梯度）
 
-| 时间 | 动作 | 判断依据 |
+| 时间 | 动作 | 具体操作 |
 |------|------|---------|
-| **90s** 无新进度事件 | SendMessage 催促 | 读 `_progress.md` 末行时间戳 |
-| **150s** 仍无响应 | 重新 spawn（改 description） | pending_spawns.md 写新条目，旧标 FAILED |
-| **210s** 仍失败 | 主 CC 接管 | pending_spawns.md 标 TAKEOVER |
+| **90s** 无新进度 | 问进度 | SendMessage 询问当前状态 |
+| **150s** 仍无响应 | 给搜索建议 | 发送 2-3 个具体关键词或替代数据源 |
+| **210s** 仍无进展 | 缩减范围 | 告知 Agent 放弃当前子主题，跳到下一个 |
+| **270s** 仍无产出 | 要求立即交付 | "将已有内容写入 handoff，不完美也交付" |
+| **330s** 仍失败 | shutdown + 接管 | pending_spawns.md 标 TAKEOVER，主 CC 执行 |
 
 QR/Synthesizer 冷启动：首次事件截止放宽到 **120s**
+判断依据：读 `_progress.md` 末行时间戳（无文件=从 spawn 时间起算）
 
 ### Expert Heartbeat 协议
 
