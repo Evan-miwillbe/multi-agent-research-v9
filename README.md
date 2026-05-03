@@ -6,6 +6,12 @@
 
 > v8.0系列：基于42次commit历史回溯 + 12篇学术论文证据，逐轮通过实战验证重新整合被精简丢失的高价值内容。每轮新增≤15行，全部通过完整/multi-agent-research实战测试。
 
+### v8.0-alpha.5 变更 (Round 16)
+- **新增：Spawn prompt结构原则** (S2 Spawn步骤 step 5)：前50字=角色+字数硬限+产出路径 / 中间=主题信息 / 末尾=重申字数+格式+handoff路径
+- 证据：Liu et al. 2023 TACL "Lost in the Middle" U型曲线 + Anthropic Context Engineering
+- 实战验证：前置+末尾重申约束(字数/handoff/A/B) → 100%合规(3/3)；仅放中间的约束(Heartbeat) → 0%合规(0/3)
+- **关键发现**：Lost in Middle在multi-agent spawn中强烈验证。R15的Heartbeat 2/3合规→R16放入中间段落后降至0/3。启示：所有关键约束必须同时首尾出现
+
 ### v8.0-alpha.4 变更 (Round 15)
 - **新增：Expert Heartbeat协议** (S2 停滞恢复之前)：Reflect(每方向完成后记录发现/未发现/下一步) + Pivot(连续2方向无新发现→换策略)
 - 证据：CORAL Heartbeat(Reflect每步/Redirect连续5平) 简化为Phase 1适用
