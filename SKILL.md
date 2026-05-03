@@ -221,7 +221,11 @@ spawn 成功 → RUNNING；完成 → DONE；失败 → FAILED
 2. 填入具体参数（产出目录 / 研究范围 / 关键词 / 字数 / 共享参数）
 3. 共享参数：先 Read 术语表.md 中的"共享参数表"，注入跨板块共用参数
 4. **跨授粉注入**（第2个及之后Expert）：Read 前置 Agent 的 `handoff/{板块名}.md` → 提炼≤100字关键发现 → 注入 spawn prompt 开头（核心约束首尾重复，避免Lost in Middle效应）
-5. 用填好的全文作为 spawn prompt
+5. **Spawn prompt 结构原则**（避免 Lost in Middle）：
+   - 前50字 = 角色 + 字数硬限 + 产出路径（最关键约束前置）
+   - 中间 = 本轮特定信息（主题/板块/前置发现/Heartbeat协议）
+   - 末尾 = 重申字数限制 + 格式要求 + handoff路径（重复核心约束）
+6. 用填好的全文作为 spawn prompt
 
 ### Spawn 后验证
 

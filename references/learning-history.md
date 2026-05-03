@@ -66,6 +66,14 @@
 
 <!-- CLO 在此插入条目，最新的放上方 -->
 
+## [2026-05-04] 积极心理学R16 — Lost in Middle效应在spawn prompt中强烈验证
+- **现象**: Round 16测试Spawn prompt结构原则（前50字=约束/中间=主题/末尾=重申约束）。前置+末尾重申的约束(字数/handoff/A/B)达100%合规(3/3)，仅放中间段落的约束(Heartbeat Reflect)达0%合规(0/3)，比R15的2/3反而更差
+- **根因**: Lost in Middle效应（Liu 2023, TACL）在multi-agent spawn中得到验证——Agent只可靠执行在prompt首尾出现的约束，中间段落内容被系统性忽略
+- **对 skill 的纠正**: (1)所有关键约束必须同时出现在spawn prompt前50字和末尾重申中 (2)Heartbeat协议不能仅放在中间段落，需提升为末尾重申约束之一 (3)或直接写入domain-expert.md的progress上报段落作为强制格式（已在模板中）
+- **优先级**: P0（影响所有spawn的合规率）
+- **影响范围**: S2 Spawn协议, roles/domain-expert.md
+- **本次项目**: C:\Users\Tengm\Desktop\1\round16\research
+
 ## [2026-05-03] 积极心理学v6.1复跑 — 6 Agent全并行成功，突破3并发P0限制
 - **现象**: 6个领域专家Agent同时spawn并行执行，全部成功完成，无429限速、无超时、无崩溃。总耗时约5-6分钟（Expert阶段）
 - **根因**: 可能与API容量提升、Opus 4.6模型切换、或时间段（凌晨低峰）有关。非确定性结论
