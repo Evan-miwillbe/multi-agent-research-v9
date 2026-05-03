@@ -111,17 +111,24 @@ Phase 3: 综合交付
 
 ```
 multi-agent-research/
-├── SKILL.md                           主 CC 调度器（213 行，自包含，无需读其他协议文件）
-├── roles/                             Agent 角色模板（spawn 时按需加载，各自自包含）
+├── SKILL.md                           主 CC 调度器（~300 行，自包含，运行时唯一必加载）
+├── roles/                             Agent 角色模板（spawn 时按需加载）
 │   ├── domain-expert.md               领域专家（152 行）
 │   ├── quality-reviewer.md            QualityReviewer（210 行）
 │   └── synthesizer.md                 综合报告撰写者（145 行）
 ├── references/                        运行时引用（仅 2 个文件）
 │   ├── learning-history.md            自迭代通道（累积 Delta）
 │   └── academic-mode.md               学术模式（条件加载）
+├── foundations/                        ★ 知识底座（永不加载，供人类阅读和未来重构）
+│   ├── README.md                      索引与三层架构说明
+│   ├── theory.md                      理论基础：四支柱 + 可靠性数学 + SAS/MAS + Token 经济学
+│   ├── origins.md                     溯源图谱：8 个知识源头的贡献追溯
+│   ├── patterns.md                    实战模式库：40 条 battle-tested 模式
+│   ├── mechanisms.md                  高级机制：三方辩论 / 评估阶梯 / 记忆衰减等
+│   └── evolution.md                   版本谱系：v1→v6.3 完整得失记录 + 重构规则
 ├── scripts/
 │   └── coverage_audit.py              覆盖率审计脚本
-├── docs/                              设计理论归档（运行时不加载）
+├── docs/                              历史归档（foundations/ 的原始素材，保留作备份）
 │   ├── SKILL-v5.5-backup.md           v5.5 完整备份
 │   ├── changelog.md                   版本演化日志
 │   └── ...                            架构理论、可靠性数学等历史文档
@@ -273,4 +280,5 @@ MIT License
 
 ---
 
-*经 4 个实际研究项目验证（泳池机器人出口策略、积极心理学、Token 节省研究、选品分析），25 次 git 提交迭代，基于 12 篇论文 + 29 来源综合*
+*经 4 个实际研究项目验证（泳池机器人出口策略、积极心理学、Token 节省研究、选品分析），26 次 git 提交迭代，基于 12 篇论文 + 29 来源综合*
+*v6.4: 新增 foundations/ 知识底座层，系统整合 v1-v6.3 全部历史积累，解决"精简即丢失"问题*

@@ -266,6 +266,23 @@ QR/Synthesizer 冷启动：首次事件截止放宽到 **120s**
 
 ---
 
+---
+
+## SF 知识底座 (foundations/ — 不加载到运行时)
+
+以下文件保存设计决策背后的理论、溯源、模式，供人类阅读和未来重构参考：
+
+| 文件 | 内容 | 何时读 |
+|------|------|--------|
+| `foundations/theory.md` | 四支柱理论 + 可靠性数学 + SAS/MAS 框架 + Token 经济学 | 想理解"为什么这样设计" |
+| `foundations/origins.md` | 8 个知识源头的贡献追溯 + 设计决策交叉验证表 | 想知道"这个设计从哪来" |
+| `foundations/patterns.md` | 40 条实战模式（搜索/spawn/恢复/质量） | 遇到具体执行问题 |
+| `foundations/mechanisms.md` | 高级机制：三方辩论 / 评估阶梯 / 记忆衰减 / DOCX 导出 | 需要触发高级流程 |
+| `foundations/evolution.md` | v1.0→v6.3 完整谱系 + 每版得失 + 7 条重构规则 | 下次重构前必读 |
+
+---
+
+*v6.4 知识整合：新增 foundations/ 知识底座层，整合 12 篇论文 + 8 个源头 + 6 个项目经验*
 *v6.3 精简合并：消除 phases.md/communication.md/quality-standards.md 冗余，SKILL.md 自包含*
 *v6.2 edict 借鉴：进度事件 + Pre-flight + Outbox + 三级恢复 + 上游隔离*
 *v6.0 重构：894→~200 行 | 消除 PM 中间层 | 7 Phase→4 Phase | 9 角色→4 类型*
