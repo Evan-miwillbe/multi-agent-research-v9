@@ -6,6 +6,12 @@
 
 > v8.0系列：基于42次commit历史回溯 + 12篇学术论文证据，逐轮通过实战验证重新整合被精简丢失的高价值内容。每轮新增≤15行，全部通过完整/multi-agent-research实战测试。
 
+### v8.0-alpha.7 变更 (Round 18)
+- **新增：评估漏斗调用逻辑** (S1 Phase 2 QR spawn前)：3档深度(采样/标准/完整)基于confidence+异议触发
+- 证据：AlphaEvolve cheap→expensive评估漏斗 + Anthropic token效率指数成本
+- 实战验证：漏斗正确识别1 HIGH+2 LOW board → 主CC判断contained debate → 标准+定向
+- **关键发现**：纯机械信号词检测过度升级；需severity qualifier(基础性vs局部争议)
+
 ### v8.0-alpha.6 变更 (Round 17)
 - **新增：结构化异议触发条件** (S1 Phase 2前，Gate 1.5之后)：3条件任一满足→QR启用deep debate
 - 证据：foundations/mechanisms.md Structured Dissent + evolution.md v4.1 + 可靠性数学p^n
