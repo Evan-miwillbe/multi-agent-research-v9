@@ -137,6 +137,13 @@ Step 6: 进入 Phase 1
 
 **Gate 1.5 验证纳入 Gate 2**：横向穿透非空 + ≥2 个跨板块关联
 
+**异议触发判断**（Phase 2 前，主 CC 检查 handoff，满足任一→告知 QR 启用 deep debate）：
+1. 两 Expert 对同一现象给出矛盾结论
+2. 核心结论推理链 >5 步（p^5<77%，需独立验证路径）
+3. 主题存在 active 学术争议（handoff 中出现"争议""分歧""矛盾"等信号词）
+
+不满足任何一条 → QR 执行标准模式（无 debate）。
+
 ### Phase 2: 质量审查
 
 **Spawn QualityReviewer**（遵循 S2 Spawn 协议）：
