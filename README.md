@@ -6,6 +6,12 @@
 
 > v8.0系列：基于42次commit历史回溯 + 12篇学术论文证据，逐轮通过实战验证重新整合被精简丢失的高价值内容。每轮新增≤15行，全部通过完整/multi-agent-research实战测试。
 
+### v8.0-alpha.2 变更 (Round 13)
+- **新增：覆盖审计Gate 1.5** (S1 Phase 1→Phase 2之间)：主CC汇总handoff执行3项检查(A/B来源≥60% / 核心claim≥2源 / 子主题全覆盖)
+- 证据：WideSearch "召回是瓶颈" + foundations/mechanisms.md Coverage Audit
+- 实战验证：故意给板块03窄关键词→Gate 1.5正确检出3个缺失维度→触发补充Expert→覆盖度40%→95%
+- 发现：Gate 1.5的"子主题全覆盖"检查最有价值，A/B来源通常不是瓶颈
+
 ### v8.0-alpha.1 变更 (Round 12)
 - **新增：跨授粉注入规则** (S2 Spawn步骤 step 4)：第2个及之后Expert spawn时，读取前置Agent handoff提炼≤100字注入
 - 证据：CORAL 36%跨Agent知识继承率 + Lost in Middle首尾重复原则

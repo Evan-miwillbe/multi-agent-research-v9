@@ -97,11 +97,16 @@ Step 6: 进入 Phase 1
 - 更新 `pending_spawns.md` 状态为 DONE
 - 有价值发现 → 追加到 `learning-log.md`
 
-**覆盖率审计**（全部完成后）：coverage ≥80%，不足 → spawn 补充专家
+**覆盖率审计 Gate 1.5**（全部Expert完成后，进Phase 2前）：
+主CC汇总所有handoff，逐项检查：
+1. A/B级来源占比 ≥60%？（Read各板块sources_registry统计）
+2. 核心claim有 ≥2个独立来源支撑？（交叉验证独立性）
+3. 研究框架中的子主题是否全部覆盖？明显盲区？
+任一不满足 → spawn补充Expert（指定缺口+搜索关键词+跨授粉已有发现）
 
 **Cross-pollination**：spawn 新专家前，Read 已完成板块 handoff，摘要注入新 prompt
 
-**Gate 1**: 每板块产出 >500 字 + handoff 存在 + A/B 来源 ≥60% + coverage ≥80%
+**Gate 1**: 每板块产出 >500 字 + handoff 存在 + A/B 来源 ≥60% + Gate 1.5 通过
 
 ### Phase 1.5: 横向穿透分析 [执行人变更: 主CC → QR, v7.3+]
 
