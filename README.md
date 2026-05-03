@@ -6,6 +6,12 @@
 
 > v8.0系列：基于42次commit历史回溯 + 12篇学术论文证据，逐轮通过实战验证重新整合被精简丢失的高价值内容。每轮新增≤15行，全部通过完整/multi-agent-research实战测试。
 
+### v8.0-alpha.6 变更 (Round 17)
+- **新增：结构化异议触发条件** (S1 Phase 2前，Gate 1.5之后)：3条件任一满足→QR启用deep debate
+- 证据：foundations/mechanisms.md Structured Dissent + evolution.md v4.1 + 可靠性数学p^n
+- 实战验证：条件#1和#3均正确触发（handoff含15个争议信号词）→ QR deep debate检出2个P0(伪平衡)
+- **关键发现**：标准QR(R16)找到0 P0，deep debate QR(R17)找到2 P0。异议触发的核心价值=检出"伪平衡"（将不对称证据呈现为平等叙事）
+
 ### v8.0-alpha.5 变更 (Round 16)
 - **新增：Spawn prompt结构原则** (S2 Spawn步骤 step 5)：前50字=角色+字数硬限+产出路径 / 中间=主题信息 / 末尾=重申字数+格式+handoff路径
 - 证据：Liu et al. 2023 TACL "Lost in the Middle" U型曲线 + Anthropic Context Engineering
