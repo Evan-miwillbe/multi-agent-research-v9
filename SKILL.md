@@ -203,7 +203,8 @@ spawn 成功 → RUNNING；完成 → DONE；失败 → FAILED
 1. Read 对应 `roles/*.md` 全文
 2. 填入具体参数（产出目录 / 研究范围 / 关键词 / 字数 / 共享参数）
 3. 共享参数：先 Read 术语表.md 中的"共享参数表"，注入跨板块共用参数
-4. 用填好的全文作为 spawn prompt
+4. **跨授粉注入**（第2个及之后Expert）：Read 前置 Agent 的 `handoff/{板块名}.md` → 提炼≤100字关键发现 → 注入 spawn prompt 开头（核心约束首尾重复，避免Lost in Middle效应）
+5. 用填好的全文作为 spawn prompt
 
 ### Spawn 后验证
 
