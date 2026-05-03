@@ -1,6 +1,6 @@
 # 通信协议
 
-> v6.0 | 星型拓扑 | 所有通信通过文件系统 | 主 CC 负责跨 agent 信息传递
+> v6.2 | 星型拓扑 | 所有通信通过文件系统 | 主 CC 负责跨 agent 信息传递 | 新增：结构化进度事件 + spawn 意图持久化
 
 ---
 
@@ -27,11 +27,53 @@ Agent-B ↔ 主 CC ↔ Agent-C
 |------|------|--------|--------|------|
 | 状态板 | `00_研究规划/agent状态板.md` | Agent | 主 CC | Agent 健康/进度监控 |
 | Handoff | `00_研究规划/handoff/{板块名}.md` | Agent | 主 CC → 下一 Agent | 板块交接 |
+| **进度事件** | `00_研究规划/handoff/{板块名}_progress.md` | Agent | 主 CC | **实时进度监控（强制写入）** |
 | 反思笔记 | `00_研究规划/shared_memory/notes/` | Agent | Agent（自己） | 子板块完成后反思 |
 | 讨论板 | `00_研究规划/讨论板.md` | 主 CC | Agent（spawn prompt 注入） | 跨板块发现共享 |
 | 持续日志 | `00_研究规划/learning-log.md` | 主 CC | Phase 末审计 | 异常/发现/学习点记录 |
 | 术语表 | `00_研究规划/术语表.md` | 主 CC | Agent（spawn prompt 注入） | 共享参数一致性 |
 | 进度追踪 | `00_研究规划/研究进度追踪.md` | 主 CC | 主 CC + Agent | 唯一进度真相来源 |
+| Spawn 意图 | `00_研究规划/pending_spawns.md` | 主 CC | 主 CC | spawn 意图持久化，失败可重试 |
+
+---
+
+## 结构化进度事件协议
+
+> 借鉴 edict 三省六部的看板强制协议：所有 Agent 在关键步骤必须写入固定格式的进度事件。
+> 主 CC 只读 `handoff/{板块名}_progress.md` 判断 Agent 存活和进度，不依赖 Agent 手动更新状态板。
+
+### 进度事件格式（Agent 必须遵守）
+
+每个关键步骤完成时，Agent **追加**一行到 `handoff/{板块名}_progress.md`：
+
+```
+[HH:MM] STAGE:<阶段> | STATUS:<状态> | OUTPUT:<产出文件路径或描述> | NEXT:<下一步计划>
+```
+
+阶段值：`SEARCH` / `DEEPDIVE` / `EXPLORE` / `WRITE` / `FINISH`
+状态值：`STARTED` / `PROGRESS` / `DONE` / `BLOCKED`
+
+### 示例
+
+```
+[14:02] STAGE:SEARCH | STATUS:STARTED | OUTPUT:- | NEXT:搜索5个中文关键词
+[14:08] STAGE:SEARCH | STATUS:PROGRESS | OUTPUT:找到12条A/B级来源 | NEXT:英文关键词搜索
+[14:15] STAGE:SEARCH | STATUS:DONE | OUTPUT:共27条来源(A:8,B:11,C:8) | NEXT:进入深挖阶段
+[14:16] STAGE:DEEPDIVE | STATUS:STARTED | OUTPUT:- | NEXT:WebFetch top 5来源
+[14:35] STAGE:DEEPDIVE | STATUS:DONE | OUTPUT:提取38个数据点 | NEXT:信息缺口检查
+[14:36] STAGE:EXPLORE | STATUS:STARTED | OUTPUT:- | NEXT:检查3个子主题覆盖度
+[14:42] STAGE:EXPLORE | STATUS:DONE | OUTPUT:补充搜索2轮,+5条来源 | NEXT:开始写作
+[14:43] STAGE:WRITE | STATUS:STARTED | OUTPUT:- | NEXT:按子主题写报告
+[15:10] STAGE:WRITE | STATUS:DONE | OUTPUT:板块_report.md(3200字) | NEXT:收尾
+[15:12] STAGE:FINISH | STATUS:DONE | OUTPUT:handoff+sources_registry已写入 | NEXT:-
+```
+
+### 主 CC 监控规则
+
+- 读 `_progress.md` 末行即知 Agent 当前状态
+- 末行时间戳超过 90s 且 STATUS 非 DONE → 触发停滞检测
+- STATUS:BLOCKED → 立即介入
+- STAGE:FINISH + STATUS:DONE → 开始 Gate 验证
 
 ---
 
@@ -87,13 +129,13 @@ Agent-B ↔ 主 CC ↔ Agent-C
 ### /clear 前必须完成（缺一不可）
 
 1. 当前内容已 Write 到产出文件
-2. `agent状态板.md` 已更新（标记已完成的子板块）
+2. `handoff/{板块名}_progress.md` 已追加最新进度事件
 3. `handoff/{板块名}.md` 已写入最新交接内容
 
 ### /clear 后只读 4 份文件重启
 
 1. 当前 role 定义（spawn prompt 中的角色说明）
-2. `agent状态板.md`（找到自己的状态）
+2. 当前板块的 `handoff/{板块名}_progress.md`（知道自己上次做到哪）
 3. 当前板块的 `handoff/{板块名}.md`（恢复进度）
 4. `研究进度追踪.md`（了解全局进度）
 
