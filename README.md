@@ -6,6 +6,18 @@
 
 > v8.0系列：基于42次commit历史回溯 + 12篇学术论文证据，逐轮通过实战验证重新整合被精简丢失的高价值内容。每轮新增≤15行，全部通过完整/multi-agent-research实战测试。
 
+### v8.0-alpha.9 变更 (Round 20)
+- **新增：Handoff溯源元数据头** (S3 Handoff质量红线之后)：首行必含`[角色] [board] [字数] [sources:A+B/总] [confidence:H/M/L]`
+- 证据：v3.0 Provenance Schema + Codex completion routines + 清华8维度tracking简化
+- 实战验证：3/3 Expert 100%产出正确格式元数据头；主CC在Gate 1.5仅读3首行即做出QR路由决策(全H→采样模式)
+- **关键发现**：元数据头将Gate 1.5信息获取效率提升~5x(读首行 vs 读全文)；采样模式下仍检出3个跨板块关联+1个P2，无P0遗漏。核心价值=让主CC在不读全文的情况下做出补充/审核深度/优先级三项决策
+
+### v8.0-alpha.8 变更 (Round 19)
+- **新增：5级停滞恢复梯度** (S2 替换原3级)：90s问进度→150s给关键词→210s缩减范围→270s要求立即交付→330s接管
+- 证据：v4.3 PM 8步梯度简化 + Anthropic TeammateIdle hook + 实战数据
+- 实战验证：R19中Expert-正念在120s时仍在正常搜索，未误触发；5级文字描述比3级更具可操作性
+- **关键发现**：新增"给搜索建议"和"要求立即交付"两级为关键改进——前者在Agent方向偏离时纠偏，后者确保即使接管也有部分产出可用
+
 ### v8.0-alpha.7 变更 (Round 18)
 - **新增：评估漏斗调用逻辑** (S1 Phase 2 QR spawn前)：3档深度(采样/标准/完整)基于confidence+异议触发
 - 证据：AlphaEvolve cheap→expensive评估漏斗 + Anthropic token效率指数成本
