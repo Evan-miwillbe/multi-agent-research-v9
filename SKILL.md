@@ -239,7 +239,12 @@ spawn 成功 → RUNNING；完成 → DONE；失败 → FAILED
    - 前50字 = 角色 + 字数硬限 + 产出路径（最关键约束前置）
    - 中间 = 本轮特定信息（主题/板块/前置发现/Heartbeat协议）
    - 末尾 = 重申字数限制 + 格式要求 + handoff路径（重复核心约束）
-6. 用填好的全文作为 spawn prompt
+6. **4元素完整性检查**（spawn 前自检，缺任一不发）：
+   - 目标：一句话说清"这个Agent要产出什么"
+   - 格式：产出文件路径 + 结构要求（report.md / sources_registry / handoff）
+   - 工具源：可用什么（WebSearch / Read 哪些文件 / 术语表路径）
+   - 边界：明确不做什么（"不研究X""不超过Y字""不重复Z板块内容"）
+7. 用填好的全文作为 spawn prompt
 
 ### Spawn 后验证
 
