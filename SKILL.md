@@ -151,6 +151,7 @@ Step 6: 进入 Phase 1
 **Spawn Synthesizer**（遵循 S2 Spawn 协议）：
 - Read `roles/synthesizer.md` → 填入路径 + 字数 → spawn
 - 冷启动截止 **120s**
+- v7.4+：Synthesizer 只读 handoff + 横向穿透 + QC 文件（不默认读全部板块报告），按需深读
 
 **验证最终报告**（Synthesizer 完成后）：
 - `09_最终报告/最终报告.md` >2000 字
@@ -310,6 +311,7 @@ QR/Synthesizer 冷启动：首次事件截止放宽到 **120s**
 
 ---
 
+*v7.4 Synthesizer轻量化：只读handoff+横向穿透+QC（不默认读全部板块报告），按需深读*
 *v6.4 知识整合：新增 foundations/ 知识底座层，整合 12 篇论文 + 8 个源头 + 6 个项目经验*
 *v6.3 精简合并：消除 phases.md/communication.md/quality-standards.md 冗余，SKILL.md 自包含*
 *v6.2 edict 借鉴：进度事件 + Pre-flight + Outbox + 三级恢复 + 上游隔离*
