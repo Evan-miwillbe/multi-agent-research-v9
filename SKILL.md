@@ -127,6 +127,9 @@ Step 6: 进入 Phase 1
 
 **Cross-pollination**：spawn 新专家前，Read 已完成板块 handoff，摘要注入新 prompt
 
+**验证独立性要求**：不同Expert验证同一claim时必须用不同搜索路径（不同关键词/不同数据源）。
+共享搜索结果=失去验证价值（contamination风险3.7x）。跨授粉传递的是"结论"不是"搜索策略"。
+
 **Gate 1**: 每板块产出 >500 字 + handoff 存在 + A/B 来源 ≥60% + Gate 1.5 通过
 
 ### Phase 1.5: 横向穿透分析 [执行人变更: 主CC → QR, v7.3+]
