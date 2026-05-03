@@ -6,6 +6,12 @@
 
 > v8.0系列：基于42次commit历史回溯 + 12篇学术论文证据，逐轮通过实战验证重新整合被精简丢失的高价值内容。每轮新增≤15行，全部通过完整/multi-agent-research实战测试。
 
+### v8.0-alpha.3 变更 (Round 14)
+- **新增：Token经济学成本决策框架** (S0 架构决策之后)：净收益公式+三档决策表+p^5硬限
+- 证据：DPI定理(Stanford) + 刘奕好净收益公式 + 节省token报告"1-3最优ROI"
+- 实战验证：框架引导选择3 Agent(vs R12的4 Agent)，token成本-37%覆盖度仅降5%
+- 发现：成熟主题3 Agent足够；第4个边际贡献有价值但非必需
+
 ### v8.0-alpha.2 变更 (Round 13)
 - **新增：覆盖审计Gate 1.5** (S1 Phase 1→Phase 2之间)：主CC汇总handoff执行3项检查(A/B来源≥60% / 核心claim≥2源 / 子主题全覆盖)
 - 证据：WideSearch "召回是瓶颈" + foundations/mechanisms.md Coverage Audit
