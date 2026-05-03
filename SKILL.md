@@ -146,8 +146,15 @@ Step 6: 进入 Phase 1
 
 ### Phase 2: 质量审查
 
+**QR 审核深度决策**（主 CC 在 spawn QR 前判断，决定指令级别）：
+- **采样模式**：handoff confidence=high + 异议未触发 → 每板块抽验 3 个关键数据点 + 口径检查
+- **标准模式**：confidence=medium 或 自验证未执行 → 全量事实核验 + 批判审查 + P0 修复
+- **完整模式**：confidence=low 或 异议触发 → 标准模式 + deep debate + 伪平衡检查 + 论据对称性评估
+
+confidence 判断依据：handoff 中 A 级来源占比 >80% 且无争议信号词 = high；有争议信号词或 A 级 <60% = low；其余 = medium。
+
 **Spawn QualityReviewer**（遵循 S2 Spawn 协议）：
-- Read `roles/quality-reviewer.md` → 填入板块路径列表 → spawn
+- Read `roles/quality-reviewer.md` → 填入板块路径列表 + 审核深度级别 → spawn
 - 冷启动需读全部板块，首次进度事件截止 **120s**
 - 若领域专家已执行自验证（2.5阶段）→ QR 可跳过逐条事实核验，专注：
   - 跨板块数据口径一致性
