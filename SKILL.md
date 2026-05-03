@@ -38,6 +38,11 @@ MAS 净收益 = 并行探索广度 + 知识复用 − token成本 − 同步误�
 
 硬限：≤5 Agent（p^5 需 >87% 单步准确率才能维持整体 >50% 可靠性）
 
+**模型选择建议**（非强制，视环境可用性）：
+- 搜索/初步提取（Expert Phase 1）→ cheaper model（Haiku/Flash，token密集但判断简单）
+- 综合/验证/关键判断（QR/Synthesizer/主CC）→ stronger model（Opus/Sonnet）
+- 主 CC 始终用最强可用模型。模型选择解释约15%性能方差。
+
 ### 反模式
 
 | 错误 | 正确 |
