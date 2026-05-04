@@ -66,6 +66,14 @@
 
 <!-- CLO 在此插入条目，最新的放上方 -->
 
+## [2026-05-04] 积极心理学R16(v8.5) — Spawn prompt"重申硬约束"末尾段落验证：6项约束100%合规
+- **现象**: 两Expert均100%遵守所有6项约束(字数≥3000/A+B≥60%/sources_registry/handoff 150-200字+元数据/[REFLECT]标签/正确路径)。对比先前R16(Desktop\1\round16)发现仅放中间的约束为0%合规，本次将所有约束同时放在front(前50字)+end("重申硬约束"段落)后合规率从0%→100%
+- **根因**: Lost in Middle效应(Liu 2023 TACL)在spawn prompt中得到正反两面验证：中间段落被忽略是系统性的，但"首尾重复"完全克服此效应。关键是末尾用独立段落"重申硬约束："逐条列出所有必须遵守项
+- **对 skill 的纠正**: Spawn prompt结构原则增加"末尾用'重申硬约束：'独立段落逐条列出所有约束"的具体格式要求，并标注"仅放中间→0%合规"的风险警告
+- **优先级**: P1（格式验证+风险标注）
+- **影响范围**: S2 Spawn协议 结构原则
+- **本次项目**: C:\Users\Tengm\Desktop\2\round16\research
+
 ## [2026-05-04] 积极心理学R15(v8.4) — Heartbeat协议验证：[REFLECT]/[PIVOT]标签格式使Expert自我调节可观测
 - **现象**: 2板块(人格预测/精准匹配)均正确执行Heartbeat——人格Expert产出4次Reflect+1次Pivot(中文→英文语言切换)，匹配Expert产出3次Reflect+1次Pivot(Ng 2024不可达→替代来源)。Progress文件使用`[REFLECT]`/`[PIVOT]`标签，末行即可判断Agent状态
 - **根因**: Heartbeat写入domain-expert.md role定义（非spawn prompt中间段）时合规率高；`[REFLECT] 发现:{} / 未发现:{} / 下一步:{}`格式使主CC监控从"读全文"降级为"grep标签"
