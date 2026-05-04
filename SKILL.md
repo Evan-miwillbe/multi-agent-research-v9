@@ -3,7 +3,7 @@ name: multi-agent-research
 description: "多Agent并行深度研究报告生成技能。当用户需要生成行业研究报告、竞品分析、商业计划、市场调研等需要大量数据收集和验证的深度文档时使用。核心能力：多Agent并行研究、数据验证、DOCX报告生成。触发词：'研究报告'、'行业分析'、'竞品分析'、'市场调研'、'多agent研究'。"
 ---
 
-# 多Agent深度研究 v8.3
+# 多Agent深度研究 v8.4
 
 ## S0 角色与架构选择
 
@@ -297,14 +297,15 @@ spawn 成功 → RUNNING；完成 → DONE；失败 → FAILED
 QR/Synthesizer 冷启动：首次事件截止放宽到 **120s**
 判断依据：读 `_progress.md` 末行时间戳（无文件=从 spawn 时间起算）
 
-### Expert Heartbeat 协议
+### Expert Heartbeat 协议（R15验证：2/2 Expert正确触发Reflect 3-4次+Pivot 1次）
 
 Expert 执行中遵循两种自我调节信号：
 
-- **Reflect**（每完成1个搜索方向）：在 `_progress.md` 追加"发现X / 未发现Y / 下一步Z"
-- **Pivot**（连续2个方向无新发现）：换关键词 + 换语言 + 换数据源类型，在 `_progress.md` 记录 pivot 原因
+- **Reflect**（每完成1个搜索方向）：在 `_progress.md` 追加 `[REFLECT] 发现:{...} / 未发现:{...} / 下一步:{...}`
+- **Pivot**（连续2个方向无新发现）：`[PIVOT] 原方向:{...}失败原因:{...} → 新方向:{换关键词+换语言+换数据源类型}`
 
-主 CC 监控时读 `_progress.md` 末3行判断：有 Reflect → 正常；有 Pivot → 关注；无任何新行 → 进入停滞恢复。
+主 CC 监控时读 `_progress.md` 末3行判断：有 `[REFLECT]` → 正常；有 `[PIVOT]` → 关注；无任何新行 → 进入停滞恢复。
+典型 Pivot 触发：语言障碍（中文→英文）、论文不可达（换替代来源）、关键词饱和（换同义词/上位概念）。
 
 ### 硬限制
 
@@ -418,6 +419,7 @@ Expert 执行中遵循两种自我调节信号：
 
 ---
 
+*v8.4 Heartbeat协议验证+格式具体化：[REFLECT]/[PIVOT]标签格式+典型Pivot触发场景（R15验证：2/2 Expert正确执行，5176字精准聚焦报告）*
 *v8.3 Token经济学2-Agent最优配置：正交板块+已知信息密度→2Agent+主CC QR，节省38%token质量不降（R14验证13738字符报告）*
 *v8.2 Gate 1.5快速通过+阈值升级：confidence:H+A/B>80%→30秒元数据扫描；核心claim≥3独立源（R13验证13614字报告+横向穿透12324字节）*
 *v8.1 跨授粉序贯策略：3板块推荐1→2+3（根基板块先行），R12实战验证P0=0+12473字报告*

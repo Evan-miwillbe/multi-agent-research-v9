@@ -66,6 +66,14 @@
 
 <!-- CLO 在此插入条目，最新的放上方 -->
 
+## [2026-05-04] 积极心理学R15(v8.4) — Heartbeat协议验证：[REFLECT]/[PIVOT]标签格式使Expert自我调节可观测
+- **现象**: 2板块(人格预测/精准匹配)均正确执行Heartbeat——人格Expert产出4次Reflect+1次Pivot(中文→英文语言切换)，匹配Expert产出3次Reflect+1次Pivot(Ng 2024不可达→替代来源)。Progress文件使用`[REFLECT]`/`[PIVOT]`标签，末行即可判断Agent状态
+- **根因**: Heartbeat写入domain-expert.md role定义（非spawn prompt中间段）时合规率高；`[REFLECT] 发现:{} / 未发现:{} / 下一步:{}`格式使主CC监控从"读全文"降级为"grep标签"
+- **对 skill 的纠正**: Heartbeat协议增加具体标签格式`[REFLECT]`/`[PIVOT]`，增加典型Pivot触发场景（语言障碍/论文不可达/关键词饱和）作为Expert参考。主CC监控逻辑从"读末3行"细化为"grep [REFLECT]|[PIVOT] 标签"
+- **优先级**: P1（验证+格式具体化）
+- **影响范围**: S2 Expert Heartbeat协议
+- **本次项目**: C:\Users\Tengm\Desktop\2\round15\research
+
 ## [2026-05-04] 积极心理学R14(v8.3) — 2-Agent最优配置验证：正交板块+已知信息密度下节省38%token且质量不降
 - **现象**: 2板块(剂量效应/组织应用)并行+主CC直接做QR横向穿透，产出13,738字符报告(>R13的13,614)，总token消耗约110K(vs R13的177K)。横向穿透发现"双重衰减模型"和"认知门槛vs行为门槛"两个高价值洞察
 - **根因**: 板块为正交维度(个体剂量×集体规模)时，2板块交叉自然产生互补洞察，无需第3板块；主CC在context中已有两份handoff+完整报告片段，直接做QR比spawn更省且无信息损耗
